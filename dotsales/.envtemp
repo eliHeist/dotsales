@@ -7,13 +7,7 @@ INTERNAL_IPS=127.0.0.1,localhost
 
 APP_ROOT=.
 
-DB_ENGINE='django.db.backends.sqlite3'
-DB_NAME='db.sqlite3'
-DB_USER=
-DB_PASSWORD=
-DB_HOST=
-DB_PORT=
-DB_STRICT_MYSQL=
+DATABASE_URL=
 
 
 EMAIL_BACKEND='django.core.mail.backends.console.EmailBackend'
