@@ -1,131 +1,69 @@
-# people/api.py
-import json
-from typing import Any
+"""Compatibility access tokens for clients without enrolled second factors."""
+
+from allauth.mfa.adapter import get_adapter
 from django.conf import settings
 from django.contrib.auth import authenticate, get_user_model
-
-from django.http.response import HttpResponse
-from ninja_jwt.tokens import RefreshToken, Token
+from django.db import transaction
+from django.http import JsonResponse
+from ninja_extra import api_controller, http_get, http_post
 from ninja_jwt.authentication import JWTAuth
+from ninja_jwt.exceptions import TokenError
+from ninja_jwt.tokens import RefreshToken
 
-from ninja_extra import api_controller, http_post, http_get, http_put
+from .schemas import TokenObtainPairIn, UserDetailsOut
 
-# from .models import Branch
-from .schemas import TokenObtainPairIn, TokenObtainPairOut, TokenRefreshIn, UserDetailsOut
 
-User = get_user_model()
+def issue(user):
+    if not user or get_adapter().is_mfa_enabled(user):
+        return JsonResponse({"detail": "Use workspace sign-in."}, status=401)
+    refresh = RefreshToken.for_user(user)
+    response = JsonResponse({"access": str(refresh.access_token)})
+    response.set_cookie(
+        "refresh_token",
+        str(refresh),
+        httponly=True,
+        secure=not settings.DEBUG,
+        samesite="Strict",
+        max_age=int(settings.NINJA_JWT["REFRESH_TOKEN_LIFETIME"].total_seconds()),
+    )
+    return response
 
 
 @api_controller("/auth", tags=["Auth & Users"])
 class AuthController:
-    @http_post("/token/pair",
-        response={200: None, 401: str},
-        auth=None,
-        url_name="login",
-    )
+    @http_post("/token/pair", auth=None, url_name="login")
     def obtain_token(self, request, payload: TokenObtainPairIn):
-        """
-        Authenticates user, sets HttpOnly cookie for refresh token,
-        and returns access token.
-        """
-        user = authenticate(email=payload.email, password=payload.password)
-
-        if user is None:
-            return 401, "Invalid credentials"
-
-        refresh: Token = RefreshToken.for_user(user)
-        access: str = str(refresh.access_token)
-
-        response_data = {
-            "access": access,
-        }
-        
-        response:HttpResponse = HttpResponse(
-            content_type="application/json",
-            content=json.dumps(response_data)
+        return issue(
+            authenticate(request, email=payload.email, password=payload.password)
         )
-        response.set_cookie(
-            key=settings.NINJA_JWT.get("JWT_AUTH_COOKIE"),
-            value=str(refresh),
-            httponly=settings.NINJA_JWT.get("JWT_AUTH_COOKIE_HTTP_ONLY"),
-            secure=settings.NINJA_JWT.get("JWT_AUTH_COOKIE_SECURE", True),
-            samesite=settings.NINJA_JWT.get("JWT_AUTH_COOKIE_SAMESITE"),
-            max_age=settings.NINJA_JWT.get("REFRESH_TOKEN_LIFETIME").total_seconds(),
-            path=settings.NINJA_JWT.get("JWT_AUTH_COOKIE_PATH"),
-        )
-        return response
 
-    # Refresh token endpoint
-    @http_post(
-        "/token/refresh",
-        response={200: None, 401: str},
-        auth=None,
-        url_name="token_refresh",
-    )
+    @http_post("/token/refresh", auth=None, url_name="token_refresh")
+    @transaction.atomic
     def refresh_token(self, request):
-        """
-        Takes a refresh token from an HttpOnly cookie and returns a
-        new access token. Also rotates the refresh token.
-        """
-        refresh_token = request.COOKIES.get("refresh_token")
-        if not refresh_token:
-            return 401, "No refresh token provided"
-            
         try:
-            refresh = RefreshToken(refresh_token)
-            # Blacklist the old refresh token
-            if (
-                settings.NINJA_JWT["ROTATE_REFRESH_TOKENS"] 
-                and settings.NINJA_JWT["BLACKLIST_AFTER_ROTATION"]
-            ):
-                refresh.blacklist()
-
-            # Generate new tokens
-            new_refresh = RefreshToken.for_user(refresh.access_token.get("user_id"))
-            new_access = str(new_refresh.access_token)
-
-            response:HttpResponse = HttpResponse(
-                content_type="application/json",
-                content={"access": access}
+            refresh = RefreshToken(request.COOKIES["refresh_token"])
+            user = (
+                get_user_model()
+                .objects.filter(pk=refresh["user_id"], is_active=True)
+                .first()
             )
-            response.set_cookie(
-                key=settings.NINJA_JWT.get("JWT_AUTH_COOKIE"),
-                value=str(new_refresh),
-                httponly=settings.NINJA_JWT.get("JWT_AUTH_COOKIE_HTTP_ONLY"),
-                secure=settings.NINJA_JWT.get("JWT_AUTH_COOKIE_SECURE", True),
-                samesite=settings.NINJA_JWT.get("JWT_AUTH_COOKIE_SAMESITE"),
-                max_age=settings.NINJA_JWT.get("REFRESH_TOKEN_LIFETIME").total_seconds(),
-                path=settings.NINJA_JWT.get("JWT_AUTH_COOKIE_PATH"),
-            )
-            return response
+            refresh.blacklist()
+            return issue(user)
+        except (KeyError, TokenError):
+            return JsonResponse({"detail": "Sign in again."}, status=401)
 
-        except Exception as e:
-            return 401, str(e)
-
-    # Logout endpoint
     @http_post("/token/blacklist", auth=None, url_name="logout")
     def logout(self, request):
-        """
-        Logs out a user by blacklisting their refresh token and clearing
-        the HttpOnly cookie.
-        """
-        refresh_token = request.COOKIES.get("refresh_token")
-        if not refresh_token:
-            return 200, {"message": "No refresh token provided"}
+        try:
+            RefreshToken(request.COOKIES["refresh_token"]).blacklist()
+        except (KeyError, TokenError):
+            pass
+        response = JsonResponse({"message": "Signed out"})
+        response.delete_cookie("refresh_token")
+        return response
 
-        refresh = RefreshToken(payload.refresh)
-        refresh.blacklist()
-
-        return 200, {"message": "Token Blacklisted"}
-
-    @http_get("/me", auth=JWTAuth(), response={
-            200: UserDetailsOut, 
-            401: str
-        }
-    )
+    @http_get("/me", auth=JWTAuth(), response=UserDetailsOut)
     def get_user_details(self, request):
-        """
-        Returns the details of the authenticated user.
-        """
-        user = request.auth
-        return 200, user
+        if get_adapter().is_mfa_enabled(request.auth):
+            return JsonResponse({"detail": "Use workspace sign-in."}, status=401)
+        return request.auth

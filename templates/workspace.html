@@ -1,0 +1,15 @@
+{% extends "base.html" %}{% load humanize %}
+{% block content %}
+{% if dated %}<form class="toolbar filters"><label>From <input type="date" name="start" value="{{ start|date:'Y-m-d' }}"></label><label>To <input type="date" name="end" value="{{ end|date:'Y-m-d' }}"></label>
+{% if 'reports' in allowed %}<select aria-label="Report scope" name="scope"><option value="branch">{{ branch.name }}</option><option value="all" {% if all_branches %}selected{% endif %}>All permitted branches</option></select>{% endif %}
+<button class="secondary">Apply</button></form>{% endif %}
+{% if cards %}<div class="cards">{% for name,value,key in cards %}{% url 'workspace' key as link %}<c-metric :label="name" :value="value" :href="link" />{% endfor %}</div>{% endif %}
+{% if alerts or series %}<div class="dashboard">
+{% if series %}<section class="panel"><h2>Daily sales <small>· UGX</small></h2><div class="chart">{% for label,v,h in series %}<div><small>{{ v|intcomma }}</small><i style="height:{{ h }}%"></i><span>{{ label }}</span></div>{% endfor %}</div></section>{% endif %}
+{% if alerts %}<section class="panel alerts"><h2>Inventory watch · {{ branch.name }}</h2>{% for label,n,key in alerts %}<a href="/work/{{ key }}/"><i></i>{{ label }}<b>{{ n }}</b> ›</a>{% endfor %}</section>{% endif %}</div>{% endif %}
+{% if shift %}<form class="panel toolbar" method="post">{% csrf_token %}<input type="hidden" name="branch_id" value="{{ branch.pk }}">{{ shift.kind }} · opened {{ shift.opened }} <label>Closing cash <input required type="number" name="counted" min="0"></label><button>Close shift</button></form>{% endif %}
+{% for item in incoming %}<form method="post" class="panel">{% csrf_token %}<input type="hidden" name="branch_id" value="{{ branch.pk }}">{{ item }} from {{ item.branch }}{% for line in item.lines.all %}<p>{{ line.description }} × {{ line.quantity }} {{ line.serials }}</p>{% endfor %}<button name="receive" value="{{ item.pk }}">Confirm receipt</button></form>{% endfor %}
+{% if show_form and form %}{% include "components/editor.html" %}{% endif %}
+{% if groups %}<section class="panel"><h2>Built-in groups</h2>{% for g in groups %}<details><summary>{{ g.description }}</summary>{{ g.permissions.all|join:", " }}</details>{% endfor %}</section>{% endif %}
+{% if headers %}{% include "components/table.html" %}{% endif %}
+{% endblock %}

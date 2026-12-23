@@ -1,0 +1,14 @@
+<form class="panel editor" method="post" data-page="{{ page }}">
+{% csrf_token %}<input type="hidden" name="branch_id" value="{{ branch.pk }}">
+{% if items %}
+{{ catalog|json_script:"catalog" }}{{ items.management_form }}{{ items.non_form_errors }}
+<div class="toolbar"><h2>Items</h2><input id="scan" placeholder="Scan barcode or IMEI ↵" aria-label="Scan barcode or IMEI"><span id="scan-status" role="status"></span></div>
+<div id="lines">{% for row in items %}{% include "components/row.html" with form=row %}{% endfor %}</div>
+<template id="empty">{% include "components/row.html" with form=items.empty_form %}</template>
+<button type="button" class="secondary" id="add">+ Add line</button>
+<hr>
+{% endif %}
+<div class="grid">{% include "components/fields.html" %}</div>
+{% if items %}<div id="summary" aria-live="polite"></div>{% endif %}
+<div class="toolbar"><button>{% if items %}Post transaction{% else %}Save{% endif %}</button><a href="{% if items %}/{% else %}?{% endif %}">Cancel</a></div>
+</form>

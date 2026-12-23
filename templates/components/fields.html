@@ -1,0 +1,4 @@
+{{ form.non_field_errors }}
+{% for hidden in form.hidden_fields %}{{ hidden }}{{ hidden.errors }}{% endfor %}{% for field in form.visible_fields %}<div class="field">{{ field.label_tag }}{{ field }}
+{% if field.field.suggestions %}<datalist id="{{ field.field.widget.attrs.list }}">{% for option in field.field.suggestions %}<option value="{{ option }}">{% endfor %}</datalist>{% endif %}
+{% if field.help_text %}<small>{{ field.help_text }}</small>{% endif %}{{ field.errors }}</div>{% endfor %}

@@ -1,0 +1,9 @@
+{% extends 'allauth/layouts/base.html' %}
+{% block head_title %}Sign in{% endblock %}
+{% block content %}
+<small class="kicker">BUSINESS WORKSPACE</small><h1>Sign in to DotSales</h1>
+<button id="passkey_login" type="submit" form="mfa_login">Sign in with a passkey</button>
+<p class="separator">or use your password</p>
+<form method="post">{% csrf_token %}{{ form.as_p }}{{ redirect_field }}<button>Sign in</button></form>
+{% endblock %}
+{% block extra_body %}{% include "mfa/webauthn/snippets/login_script.html" %}{% endblock %}

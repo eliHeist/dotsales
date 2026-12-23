@@ -1,0 +1,1 @@
+{% extends "base.html" %}{% block content %}<section class="panel">{% if form %}<form method="post">{% csrf_token %}{{ form.as_p }}<button>Create branch</button></form>{% else %}Ask your administrator to assign a company and branch to {{ user.email }}.{% endif %}</section>{% endblock %}

@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% load humanize %}
+{% block content %}<section class="panel receipt"><h2>{{ doc.branch }}</h2>
+<p>{{ doc.created }} · {{ doc.user|default:"Legacy" }} · {{ doc.party|default:"Walk-in" }}</p>
+<p>{{ doc.note }} {{ doc.destination|default:"" }} {% if doc.original %} · {{ doc.original }}{% endif %}</p>
+{% for line in doc.lines.all %}<div class="pair"><span>{{ line.description }} × {{ line.quantity }}<br>{{ line.serials }}</span><b>{{ line.amount|intcomma }}</b></div>{% endfor %}
+<h2>Total UGX {{ doc.total|intcomma }}</h2>
+{% if doc.sale or doc.kind == 'purchase' %}<p>Paid at issue {{ doc.paid|intcomma }} · Change {{ change|intcomma }}</p><p>Outstanding {{ doc.balance|intcomma }} {% if doc.due %}· Due {{ doc.due }}{% endif %}</p>{% endif %}
+{% for entry in doc.entries.all %}{% if entry.account in methods %}<p>{{ entry.account }} · {{ entry.amount|intcomma }}</p>{% endif %}{% endfor %}<p>{{ doc.payment_reference }}</p>
+{% for item in doc.related.all %}<p>{{ item }} · {{ item.total|intcomma }}</p>{% endfor %}
+<div class="toolbar"><button class="print">Print receipt</button><a href="?pdf=1">Download PDF</a><a href="/">Done</a></div>
+{% if doc.returned %}<p>Returned</p>{% elif doc.kind == 'return' %}<p>Refunded {{ doc.paid|intcomma }}</p>
+{% elif doc.party.email %}{% if doc.kind == 'sale' or doc.kind == 'purchase' %}
+<form method="post" class="toolbar">{% csrf_token %}<small>{{ doc.party.email }}</small><button class="secondary" name="send" value="invoice">Email invoice</button>{% if doc.kind == "sale" and doc.balance > 0 %}<button name="send" value="reminder">Send reminder</button>{% endif %}</form>
+{% endif %}{% endif %}
+{% if refundable %}<form method="post" class="toolbar">{% csrf_token %}<select name="method" aria-label="Refund account">{% for m in methods %}<option>{{ m }}</option>{% endfor %}</select><button class="secondary">Return entire order</button></form>{% endif %}
+</section>{% endblock %}

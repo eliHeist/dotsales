@@ -1,0 +1,24 @@
+<c-layout.base :title="title">
+<header>
+<button id="menu" aria-label="Toggle navigation">☰</button><c-brand />
+<span class="company">{{ company.name }}</span>
+<div class="spacer"></div>
+{% if branch %}<select id="branch" aria-label="Current branch">{% for b in branches %}<option value="{{ b.pk }}" {% if b.pk == branch.pk %}selected{% endif %}>{{ b.name }}</option>{% endfor %}</select>{% endif %}
+<details class="profile"><summary aria-label="User menu">{{ user.email|first|upper }}</summary>
+<section class="panel"><b>{{ user.email }}</b><a href="{% url 'mfa_list_webauthn' %}">Passkeys</a><a href="{% url 'mfa_index' %}">Security</a><a href="{% url 'account_change_password' %}">Change password</a><form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button>Sign out</button></form></section></details>
+</header>
+<aside>
+{% for name,pages in nav.items %}<details {% if page in pages or forloop.first %}open{% endif %}><summary>
+<svg viewBox="0 0 24 24" aria-hidden="true"><path d="{% cycle 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z' 'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10' 'M3 4h17v16H3zM3 9h17M8 9v11' 'M4 21v-3a6 6 0 0112 0v3M10 4a4 4 0 100 8 4 4 0 100-8M18 6v6m-3-3h6' 'M3 20V9h4v11zM10 20V4h4v16zM17 20V12h4v8z' 'M12 2l9 4v5q0 7-9 11-9-4-9-11V6zM8 11l3 3 5-6' %}"/></svg>{{ name }}</summary>
+{% for key,name in pages.items %}<a href="/work/{{ key }}/" {% if page == key %}aria-current="page"{% endif %}>{{ name }}</a>{% endfor %}</details>{% endfor %}
+{% if offline and "sale" in allowed %}<a href="/cash/">Offline cash register</a>{% endif %}
+<a class="security" href="{% url 'mfa_list_webauthn' %}">Manage passkeys ↗</a>
+</aside>
+<main>
+<div class="trail"><a href="/">Home</a> / {{ branch.name }} / {{ title }}</div>
+<div class="toolbar"><h1>{{ title }}</h1><div class="spacer"></div>
+{% if page == "overview" %}{% if "purchase" in allowed %}<a class="btn secondary" href="/work/purchase/">New purchase</a>{% endif %}{% if "sale" in allowed %}<a class="btn" href="/work/sale/">+ New sale</a>{% endif %}{% endif %}
+{% if form and not show_form %}<a class="btn" href="?add=1">+ Add</a>{% endif %}</div>
+{% for m in messages %}<div class="notice {{ m.tags }}">{{ m }}</div>{% endfor %}
+{% block content %}{% endblock %}</main>
+</c-layout.base>

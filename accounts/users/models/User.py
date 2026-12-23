@@ -99,7 +99,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         return self.is_admin
     
     def get_full_name(self):
-        return self.profile.get_full_name() if self.profile else self.email
+        return self.profile.get_full_name() if hasattr(self, "profile") else self.email
     
     def has_cperm(self, perm, obj=None):
         # Skip inactive users

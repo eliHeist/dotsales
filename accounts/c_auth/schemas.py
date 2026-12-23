@@ -45,9 +45,9 @@ class CGroupSchema(ModelSchema):
 class UserDetailsOut(ModelSchema):
     c_groups: list[CGroupSchema]
     user_permissions: list[PermissionModelSchema]
-    company: CompanyModelSchema
+    company: CompanyModelSchema | None
     accessible_branches: list[BranchModelSchema] = []
-    profile: UserProfileModelSchema | None
+    profile: UserProfileModelSchema | None = None
     
     class Meta:
         model = User

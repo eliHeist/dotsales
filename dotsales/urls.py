@@ -1,15 +1,18 @@
 from django.contrib import admin
-from django.urls import path, include
+from django.urls import include, path
+from django.views.generic import RedirectView
 
 from api.api import global_api
-
-from .appsConfig import getAppUrls
+from operations.views import router
 
 urlpatterns = [
+    path(
+        "admin/login/",
+        RedirectView.as_view(pattern_name="account_login", query_string=True),
+    ),
     path("admin/", admin.site.urls),
+    path("accounts/", include("allauth.urls")),
     path("api/", global_api.urls),
-
-    path("unicorn/", include("django_unicorn.urls")),
+    path("", include("operations.legacy")),
+    *router.patterns,
 ]
-
-urlpatterns += getAppUrls()

@@ -1,0 +1,26 @@
+{% load static %}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DotSales · Cash register</title><meta name="theme-color" content="#075da6">
+<link rel="manifest" href="{% static 'src/cash.webmanifest' %}">
+<link rel="stylesheet" href="{% static 'src/style.css' %}">
+<script defer src="{% static 'src/cash.js' %}"></script>
+<style>main{margin:auto;max-width:940px}[hidden]{display:none!important}#receipt{white-space:pre-wrap}@media print{main>*:not(#receipt){display:none!important}}</style></head>
+<body><header><c-brand /><span id="branch"></span></header>
+<main><div class="toolbar"><h1>Cash register</h1><div class="spacer"></div><a href="/">Online workspace</a></div>
+<p id="status" class="notice" role="status">Loading register…</p>
+<form id="unlock" class="panel" hidden>
+<h2 id="prompt"></h2><p>For walk-in cash sales on a trusted device. A separate local passphrase protects the stock snapshot and pending receipts. Losing it or clearing browser storage will lose unsynced sales.</p>
+<label>Local passphrase <input type="password" id="secret" autocomplete="off" required minlength="12"></label>
+<button>Unlock</button></form>
+<div id="register" hidden>
+<div class="toolbar"><button id="sync">Sync now</button><button id="lock" class="secondary">Lock</button><button class="secondary" id="clear">Remove local data</button></div>
+<form id="item" class="panel">
+<div class="toolbar"><input placeholder="Barcode or IMEI" id="scan"><select id="product" aria-label="Product" required></select></div>
+<div class="toolbar"><label>Quantity <input type="number" min=".01" step=".01" value="1" id="qty" required></label><input id="serials" placeholder="IMEIs, space separated"><button>Add item</button></div>
+</form>
+<section class="panel"><h2>Basket</h2><div id="basket"></div><h2 id="total"></h2>
+<form id="sale" class="toolbar"><label>Cash received <input id="paid" type="number" min="1" max="9999999999" required></label><button>Record cash sale</button></form></section>
+<section class="panel"><h2>Pending receipts</h2><div id="queue"></div></section>
+</div>
+<pre id="receipt"></pre><button id="print" hidden>Print provisional receipt</button>
+</main></body></html>

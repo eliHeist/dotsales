@@ -1,0 +1,11 @@
+{% load humanize %}
+<section class="panel register">
+<div class="toolbar">{% if page == "overview" %}<h2>Sales</h2>{% endif %}
+<form method="get"><input type="search" name="q" placeholder="Filter records" value="{{ q }}" aria-label="Search records">{% if dated %}<input type="hidden" name="start" value="{{ start|date:'Y-m-d' }}"><input type="hidden" name="end" value="{{ end|date:'Y-m-d' }}">{% endif %}{% if all_branches %}<input type="hidden" name="scope" value="all">{% endif %}{% if request.GET.party %}<input type="hidden" name="party" value="{{ request.GET.party }}">{% endif %}</form>
+<div class="spacer"></div><select aria-label="Page size" id="size"><option {% if size == "10" %}selected{% endif %}>10</option><option {% if size == "25" %}selected{% endif %}>25</option><option {% if size == "50" %}selected{% endif %}>50</option><option {% if size == "100" %}selected{% endif %}>100</option></select><a href="{% querystring export=1 %}">↓ Excel</a><button type="button" class="secondary print">Print</button></div>
+<div class="scroll"><table><thead><tr>{% for h in headers %}<th>{% with idx=forloop.counter0|stringformat:"s" %}<a href="{% if request.GET.sort == idx %}{% querystring sort='-'|add:idx p=None %}{% else %}{% querystring sort=idx p=None %}{% endif %}">{% endwith %}{{ h }} ↕</a></th>{% endfor %}{% if edit_ids or statement_ids %}<th>Actions</th>{% endif %}</tr></thead><tbody>
+{% for row,link,edit,statement in results %}<tr>{% for cell in row %}<td>{% if forloop.first and link %}<a href="{{ link }}">{{ cell }}</a>{% elif cell == None %}—{% elif cell.real != None and cell != True and cell != False %}{{ cell|intcomma }}{% else %}{{ cell }}{% endif %}</td>{% endfor %}
+{% if edit or statement %}<td>{% if edit %}<a href="?edit={{ edit }}">Edit</a>{% endif %} {% if statement %}<a href="?party={{ statement }}">Statement</a>{% endif %}</td>{% endif %}</tr>
+{% empty %}<tr><td class="empty" colspan="20">No records found</td></tr>{% endfor %}
+</tbody></table></div>
+<div class="toolbar"><small>{{ results.paginator.count }} records</small><div class="spacer"></div>{% if results.has_previous %}<a href="{% querystring p=results.previous_page_number %}">Previous</a>{% endif %}{{ results.number }} / {{ results.paginator.num_pages }}{% if results.has_next %}<a href="{% querystring p=results.next_page_number %}">Next</a>{% endif %}</div></section>

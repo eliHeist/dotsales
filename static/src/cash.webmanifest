@@ -1,0 +1,10 @@
+{
+  "name": "DotSales Cash Register",
+  "short_name": "DotSales",
+  "start_url": "/cash/",
+  "scope": "/cash/",
+  "display": "standalone",
+  "theme_color": "#075da6",
+  "background_color": "#f5f7fa",
+  "icons": [{"src":"mark.svg","type":"image/svg+xml","sizes":"any"}]
+}

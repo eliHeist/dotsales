@@ -11,3 +11,4 @@ wheels/
 .env
 dotsales/.env
 db.sqlite3
+dotsales/assets/staticfiles/
