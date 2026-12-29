@@ -199,8 +199,12 @@ def form_for(kind, branch, settings, branches, data=None):
             empty_label="Walk-in" if kind == "sale" else "Select",
         )
     if kind in ("collection", "settlement"):
-        docs = branch.document_set.filter(
-            kind="sale" if kind == "collection" else "purchase", party__isnull=False
+        docs = (
+            branch.document_set.filter(
+                kind="sale" if kind == "collection" else "purchase", party__isnull=False
+            )
+            .select_related("party")
+            .prefetch_related("related")
         )
         fields["original"] = select(
             docs.filter(pk__in=[d.pk for d in docs if d.balance > 0]),
@@ -265,6 +269,18 @@ def form_for(kind, branch, settings, branches, data=None):
     )
     if "note" not in fields:
         fields["note"] = forms.CharField(max_length=250, required=kind == "journal")
+    if kind in ("sale", "purchase"):
+        f.order_fields(
+            [
+                "submission",
+                "party",
+                "wholesale",
+                "paid",
+                "method",
+                "split",
+                "second_method",
+            ]
+        )
     return f
 
 
@@ -307,27 +323,30 @@ def item_form(branch, kind, settings):
             .select_related("product__product")
             .prefetch_related("sales", "device_set")
         )
+        prices = {}
         if kind == "sale":
+            for product_id, party_id, amount in Price.objects.filter(
+                product__company=branch.company,
+                party__in=parties(branch, settings, False),
+            ).values_list("product_id", "party_id", "amount"):
+                prices.setdefault(product_id, {})[party_id] = amount
             fields["price"] = forms.IntegerField(
                 min_value=1, max_value=9999999999, required=False, label="Sale price"
             )
         fields["batch"] = select(batches)
         for b in batches:
             p = b.product.product
-            if b.get_balance() <= 0:
+            available = b.get_balance()
+            if available <= 0:
                 continue
             catalog[b.pk] = {
                 "barcode": p.barcode,
                 "price": int(b.selling_price or 0),
                 "unit": p.unit,
-                "available": str(b.get_balance()),
+                "available": str(available),
                 "wholesale": p.wholesale,
                 "devices": [d.imei for d in b.device_set.all() if d.available],
-                "special": dict(
-                    Price.objects.filter(
-                        product=p, party__in=parties(branch, settings, False)
-                    ).values_list("party_id", "amount")
-                ),
+                "special": prices.get(p.pk, {}),
             }
         fields["batch"].queryset = batches.filter(pk__in=catalog)
         fields["batch"].label_from_instance = lambda b: (

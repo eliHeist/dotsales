@@ -186,9 +186,11 @@ def editors(request, ctx, data, edit):
             [(x.name, x.location, x.email, x.phone_1) for x in qs],
         )
     elif page == "staff":
-        qs = c.users.filter(
-            is_company_admin=False, is_admin=False, is_superuser=False
-        ).order_by("email")
+        qs = (
+            c.users.filter(is_company_admin=False, is_admin=False, is_superuser=False)
+            .prefetch_related("accessible_branches", "c_groups")
+            .order_by("email")
+        )
         staff = get_object_or_404(qs, pk=edit) if edit else None
         form = f.StaffForm(
             c,
@@ -242,7 +244,9 @@ def editors(request, ctx, data, edit):
             ["Time", "Staff", "Activity"],
             [
                 (str(timezone.localtime(x.created))[:19], x.user.email, x.detail)
-                for x in Event.objects.filter(branch=b).order_by("-pk")
+                for x in Event.objects.filter(branch=b)
+                .select_related("user")
+                .order_by("-pk")
             ],
         )
     elif page == "incoming":

@@ -55,7 +55,12 @@ NINJA_JWT = {
     "JWT_AUTH_COOKIE_PATH": "/",
 }
 
-MFA_FORMS = {"add_webauthn": "operations.auth.PasskeyForm"}
+MFA_ADAPTER = "operations.auth.DotSalesMFAAdapter"
+MFA_FORMS = {
+    "add_webauthn": "operations.auth.PasskeyForm",
+    "login_webauthn": "operations.auth.PasskeyLoginForm",
+}
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "[DotSales] "
 
 SECURE_SSL_REDIRECT = env.bool("HTTPS_REDIRECT", default=False)
 SECURE_HSTS_SECONDS = env.int("HSTS_SECONDS", default=0)

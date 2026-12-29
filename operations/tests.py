@@ -1,21 +1,27 @@
+import json
 from datetime import timedelta
 from decimal import Decimal
 from importlib import import_module
+from unittest.mock import patch
+from uuid import uuid4
 
+from allauth.account.models import EmailAddress
+from allauth.mfa.models import Authenticator
 from django.apps import apps
 from django.contrib.auth.models import Permission
 from django.core.exceptions import ValidationError
 from django.db.models import Sum
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 from django.utils import timezone
 
 from accounts.companies.models import Company
 from accounts.users.models import User
 
+from . import forms as f
 from . import services as s
 from .management_actions import close_shift
-from .models import Device, Document, Party, Posting, Settings, Shift
+from .models import Device, Document, Party, Posting, Price, Settings, Shift
 from .navigation import TITLES
 
 
@@ -269,13 +275,11 @@ class OnlineSalesTests(TestCase):
         )
 
     def test_idempotent_checkout(self):
-        import uuid
-
         data = {
             "branch_id": self.a.pk,
             "method": "Cash",
             "paid": 500000,
-            "submission": str(uuid.uuid4()),
+            "submission": str(uuid4()),
             "form-TOTAL_FORMS": 1,
             "form-INITIAL_FORMS": 0,
             "form-0-batch": self.batch.pk,
@@ -325,8 +329,6 @@ class OnlineSalesTests(TestCase):
         self.assertEqual(len(mail.outbox[0].attachments), 1)
 
     def test_api_auth_and_refresh(self):
-        import json
-
         self.owner.set_password("temporary-test-pass")
         self.owner.save()
         response = self.client.post(
@@ -356,20 +358,14 @@ class OnlineSalesTests(TestCase):
         self.assertEqual(sale.balance, 0)
 
     def test_offline_disabled(self):
-        from django.test import override_settings
-
         with override_settings(OFFLINE_CHECKOUT=False):
             self.assertEqual(self.client.get("/cash/").status_code, 404)
 
     def test_pending_sales_are_rechecked(self):
-        import uuid
-
-        from django.test import override_settings
-
         with override_settings(OFFLINE_CHECKOUT=True):
             snapshot = self.client.get("/cash/sync/").json()
             txn = dict(
-                id=str(uuid.uuid4()),
+                id=str(uuid4()),
                 owner=snapshot["owner"],
                 time=timezone.now().isoformat(),
                 paid=500000,
@@ -390,7 +386,7 @@ class OnlineSalesTests(TestCase):
             self.assertEqual(one.status_code, 200)
             self.assertEqual(one.json(), sync().json())
             self.assertEqual(self.a.sales.count(), 1)
-            txn["id"] = str(uuid.uuid4())
+            txn["id"] = str(uuid4())
             self.assertEqual(sync().status_code, 409)
             txn["items"][0].update(serials=self.codes[1], price=100)
             self.assertEqual(sync().status_code, 409)
@@ -400,8 +396,6 @@ class OnlineSalesTests(TestCase):
             self.assertEqual(self.a.sales.count(), 1)
 
     def test_offline_shell_contains_no_private_data(self):
-        from django.test import override_settings
-
         with override_settings(OFFLINE_CHECKOUT=True):
             shell = self.client.get("/cash/")
             self.assertNotContains(shell, self.owner.email)
@@ -452,3 +446,174 @@ class OnlineSalesTests(TestCase):
         self.assertEqual(response.status_code, 302)
         self.assertEqual(bp.batches.get().quantity, 6)
         self.assertEqual(self.batch.get_balance(), 10)
+
+    def test_inactive_branch_receipt_requires_switch_before_actions(self):
+        self.supplier.email = "supplier@example.test"
+        self.supplier.save()
+        url = reverse("receipt", args=[self.purchase.pk])
+        response = self.client.get(url, {"branch": self.b.pk})
+        self.assertContains(response, f"?branch={self.a.pk}")
+        self.assertNotContains(response, "Email invoice")
+        self.assertNotContains(response, "Return entire order")
+        self.assertEqual(self.client.post(url, {"send": "invoice"}).status_code, 403)
+        self.assertContains(
+            self.client.get(url, {"branch": self.a.pk}), "Email invoice"
+        )
+
+    @override_settings(
+        EMAIL_BACKEND="dotsales.dakdot.DakDotEmailBackend",
+        DAKDOT_API_KEY="test-key",
+        DAKDOT_FROM_EMAIL="DotSales <billing@example.test>",
+    )
+    @patch("dotsales.dakdot.requests.request")
+    def test_dakdot_itemized_invoice_and_pdf_download(self, request):
+        self.supplier.email = "supplier@example.test"
+        self.supplier.save()
+        url = reverse("receipt", args=[self.purchase.pk])
+        message_id = str(uuid4())
+        request.return_value.status_code = 202
+        request.return_value.json.return_value = {"id": message_id, "status": "queued"}
+        response = self.client.post(
+            url, {"send": "invoice", "to": "other@example.test"}, follow=True
+        )
+        self.assertContains(response, "submitted for delivery")
+        data = json.loads(request.call_args.kwargs["data"])
+        self.assertEqual(data["to"], [self.supplier.email])
+        self.assertIn(self.phone.name, data["text"])
+        self.assertIn("Outstanding UGX 1,000,000", data["text"])
+        self.assertNotIn("attachments", data)
+        self.assertTrue(self.a.event_set.filter(detail__contains=message_id).exists())
+        self.assertEqual(self.client.get(url, {"pdf": "1"}).content[:4], b"%PDF")
+        request.return_value.status_code = 403
+        with self.assertLogs("dotsales.dakdot"):
+            response = self.client.post(url, {"send": "invoice"}, follow=True)
+        self.assertContains(response, "Email submission unconfirmed")
+
+    def test_sale_catalog_scopes_customer_prices_to_branch(self):
+        Price.objects.create(product=self.phone, party=self.customer, amount=440000)
+        _, catalog = f.item_form(self.a, "sale", self.settings)
+        self.assertEqual(catalog[self.batch.pk]["special"], {self.customer.pk: 440000})
+        self.settings.shared_balances = False
+        _, catalog = f.item_form(self.a, "sale", self.settings)
+        self.assertEqual(catalog[self.batch.pk]["special"], {})
+        _, catalog = f.item_form(self.b, "sale", self.settings)
+        self.assertNotIn(self.batch.pk, catalog)
+        self.assertEqual(self.batch.get_balance(), 10)
+
+    def test_search_and_sort_controls_preserve_scope_and_page_size(self):
+        response = self.client.get(
+            "/work/purchases/",
+            {
+                "q": "Distributor",
+                "scope": "all",
+                "sort": "-5",
+                "size": "10",
+            },
+        )
+        self.assertContains(response, 'name="size" value="10"', count=2)
+        self.assertContains(response, 'name="sort" value="-5"', count=2)
+        self.assertContains(response, 'aria-sort="descending"')
+        self.assertContains(response, 'name="q" value="Distributor"')
+        self.assertContains(response, 'name="scope" value="all"')
+
+
+class AccountTests(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            f"{uuid4().hex}@example.test", "temporary-test-pass"
+        )
+
+    def sign_in(self):
+        response = self.client.post(
+            reverse("account_login"),
+            {
+                "login": self.user.email,
+                "password": "temporary-test-pass",
+            },
+        )
+        self.assertRedirects(response, "/", fetch_redirect_response=False)
+
+    def test_public_help_and_sign_in_options(self):
+        guide = self.client.get(reverse("guide"))
+        self.assertContains(guide, "Set up a passkey")
+        self.assertContains(guide, "Make a sale")
+        login = self.client.get(reverse("account_login"), {"next": "/work/shifts/"})
+        self.assertContains(login, 'name="next" value="/work/shifts/"', count=2)
+        self.assertContains(login, reverse("account_reset_password"))
+        self.assertContains(login, reverse("mfa_login_webauthn"))
+        options = self.client.get(
+            reverse("mfa_login_webauthn"), HTTP_ACCEPT="application/json"
+        )
+        self.assertTrue(options.json()["request_options"]["publicKey"]["challenge"])
+
+    def test_protected_account_does_not_offer_blocked_email_action(self):
+        self.sign_in()
+        Authenticator.objects.create(
+            user=self.user, type=Authenticator.Type.TOTP, data={}
+        )
+        page = self.client.get(reverse("account_email"))
+        self.assertNotContains(page, 'name="action_add"')
+        self.assertContains(page, "two-step verification is on")
+
+    def test_email_verification_and_passkey_enrollment_options(self):
+        from django.core import mail
+
+        self.sign_in()
+        address = EmailAddress.objects.get(user=self.user)
+        self.assertFalse(address.verified)
+        keys = self.client.get(reverse("mfa_list_webauthn"))
+        self.assertContains(keys, "Verify your email")
+        self.assertNotContains(keys, "Add passkey")
+        self.assertRedirects(
+            self.client.get(reverse("mfa_add_webauthn")), reverse("mfa_index")
+        )
+        self.client.post(
+            reverse("account_email"), {"email": address.email, "action_send": ""}
+        )
+        self.assertEqual(mail.outbox[0].to, [address.email])
+        link = next(
+            line
+            for line in mail.outbox[0].body.splitlines()
+            if "confirm-email/" in line
+        )
+        self.client.post(link.strip())
+        address.refresh_from_db()
+        self.assertTrue(address.verified)
+        page = self.client.get(reverse("mfa_add_webauthn"))
+        self.assertContains(page, 'id="mfa_webauthn_add"')
+        self.assertTrue(page.context["form"]["passwordless"].value())
+        options = page.context["js_data"]["creation_options"]["publicKey"]
+        self.assertEqual(options["rp"]["name"], "DotSales")
+        self.assertEqual(options["user"]["name"], self.user.email)
+
+    @override_settings(
+        EMAIL_BACKEND="dotsales.dakdot.DakDotEmailBackend",
+        DAKDOT_API_KEY="test-key",
+        DAKDOT_FROM_EMAIL="DotSales <account@example.test>",
+    )
+    @patch("dotsales.dakdot.requests.request")
+    def test_dakdot_password_reset_and_verification_errors(self, request):
+        request.return_value.status_code = 202
+        request.return_value.json.return_value = {
+            "id": str(uuid4()),
+            "status": "queued",
+        }
+        reset = reverse("account_reset_password")
+        data = {"email": self.user.email}
+        response = self.client.post(reset, data, follow=True)
+        self.assertContains(response, "Check your email")
+        payload = json.loads(request.call_args.kwargs["data"])
+        self.assertEqual(payload["to"], [self.user.email])
+        self.assertIn("/accounts/password/reset/key/", payload["text"])
+        request.return_value.status_code = 401
+        with self.assertLogs("dotsales.dakdot"):
+            response = self.client.post(reset, data, follow=True)
+        self.assertContains(response, "Check your email")
+        self.sign_in()
+        with self.assertLogs("dotsales.dakdot"):
+            response = self.client.post(
+                reverse("account_email"),
+                {**data, "action_send": ""},
+                follow=True,
+            )
+        self.assertContains(response, "Could not send verification")

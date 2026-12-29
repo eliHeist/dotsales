@@ -1,0 +1,36 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Account security{% endblock %}
+{% block content %}
+<h1>Account security</h1>
+<p class="intro">{% if is_mfa_enabled %}Two-step verification is on. After entering a password, you’ll be asked for a second step.{% else %}You currently sign in with a password. Add a passkey or authenticator app to turn on two-step verification.{% endif %}</p>
+{% include 'mfa/verification.html' %}
+<div class="setting">
+  <h2>Passkeys and security keys</h2>
+  <p>A passkey lets you sign in with your fingerprint, face or device PIN. A security key can also be your second step after a password.</p>
+  <div class="actions">
+    <a class="btn" href="{% url 'mfa_list_webauthn' %}">Manage passkeys</a>
+    <small>{{ authenticators.webauthn|length }} registered</small>
+  </div>
+</div>
+<div class="setting">
+  <h2>Authenticator app</h2>
+  <p>Use a time-based code from an app on your phone after entering your password.</p>
+  {% if authenticators.totp %}
+  <a class="btn secondary" href="{% url 'mfa_deactivate_totp' %}">Deactivate app</a>
+  {% elif not user.needs_email_verification %}
+  <a class="btn secondary" href="{% url 'mfa_activate_totp' %}">Set up authenticator</a>
+  {% endif %}
+</div>
+<div class="setting">
+  <h2>Recovery codes</h2>
+  {% if is_mfa_enabled %}
+  {% with unused=authenticators.recovery_codes.get_unused_codes|length %}
+    <p>{{ unused }} remaining. Each code can replace your second step once. Store them somewhere private and separate from your device.</p>
+    <div class="actions">
+      {% if unused and not MFA_RECOVERY_CODES_SHOW_ONCE %}<a class="btn secondary" href="{% url 'mfa_view_recovery_codes' %}">View codes</a>{% endif %}
+      <a href="{% url 'mfa_generate_recovery_codes' %}">Generate new codes</a>
+    </div>
+  {% endwith %}
+  {% else %}<p>After you set up two-step verification, save your codes so you can still sign in if you lose your device.</p>{% endif %}
+</div>
+{% endblock %}

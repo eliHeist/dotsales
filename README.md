@@ -19,11 +19,47 @@ uv run python manage.py runserver localhost:8000
 
 Use your own company name and email for a new business. Existing businesses can skip `create_owner`. At [localhost:8000](http://localhost:8000/), sign in with the owner password and create the first branch. There is no default administrator password. A Django superuser is separate from a company owner.
 
-### Passkeys
+## Authentication and help
 
-Use the same host for enrollment and sign-in. Select **Manage passkeys → Add**, leave **Passwordless** enabled and follow the browser prompts. Store the recovery codes privately. If asked to verify an email address first, use **Verify email**. In development email appears in the server console. Configure an actual email backend before inviting users or sending invoices. Public signup is closed. Owners add staff under **Administration → User accounts**.
+Open **Help and documentation** from the menu or [read the in-app guide](http://localhost:8000/help/). Sign-in help is public so a locked-out user can read it. Workspace data and account settings still require sign-in.
 
-Use HTTPS outside local development. Set `LOCAL_PASSKEY=False` and `DEBUG=False` in production. The compatibility JWT login and refresh endpoints reject users who have enrolled MFA.
+### Accounts and passwords
+
+- Only owners can create staff under **Administration → User accounts**. Choose an initial password and assign branches and groups. Share the initial credentials privately. Creating an account does not send an invitation.
+- Sign in with email and password. Open your initial in the header to change your password, manage email addresses, open account security or sign out. Use **Forgot password?** to request a reset email. A reset does not remove a second factor.
+- Owners and staff created outside django-allauth get an unverified address at sign-in if they have no address record. Under **Email**, send a link to each unverified address and confirm it from the inbox. On the default development console backend, open the link printed by the local server. Use a real mail backend for deployment.
+
+### Passkeys and two-step verification
+
+1. Use one site address for registration and sign-in. For local testing use `http://localhost:8000`, `DEBUG=True`, `LOCAL_PASSKEY=True` and only `localhost,127.0.0.1` in `ALLOWED_HOSTS`. For deployment serve the public domain over HTTPS and set `LOCAL_PASSKEY=False` and `DEBUG=False`. Configure the trusted proxy settings below if TLS terminates at a proxy.
+2. Open **Account security → Manage passkeys → Add passkey**. Verify your email and re-enter your password if prompted. Name the device, leave **Allow sign-in without a password** checked and choose **Create passkey**. Approve with a device PIN or biometrics. Unchecking the option registers a key for the second step after a password.
+3. Save recovery codes privately, separate from the device. Register a second key or an authenticator app as a backup. Each recovery code replaces the second step once. Generating new codes invalidates the old set.
+4. Sign out and choose **Sign in with a passkey**. The password path now asks for a second step. After a cancelled prompt you can retry or use another configured method. If every method is lost, contact the administrator.
+
+The [django-allauth MFA configuration](https://docs.allauth.org/en/latest/mfa/configuration.html) drives registration, challenges and recovery. The compatibility JWT login and refresh endpoints reject users who have enrolled MFA.
+
+## Transactional email with DakDot
+
+The default development backend prints mail to the console. Keep that console private because reset and verification links grant access. For [DakDot Mail](https://mail.dakdot.com/llms.txt), ask the service administrator for an application key and an address on a verified domain assigned to that application. Set the following variables in server secrets or the private `.env`, replace the placeholders and restart Django. Replace the existing `EMAIL_BACKEND` entry and leave `USE_RESEND` disabled.
+
+```dotenv
+EMAIL_BACKEND=dotsales.dakdot.DakDotEmailBackend
+DAKDOT_URL=https://mail.dakdot.com
+DAKDOT_API_KEY=replace-with-application-key
+DAKDOT_FROM_EMAIL=DotSales <receipts@example.org>
+```
+
+This routes account verification, password recovery, invoices, payment reminders and configured shift summaries through the same backend. Keep the key out of browser code, logs and Git. Other Django backends and the existing Resend switch remain available.
+
+- **Verify setup.** Check the public site URL and HTTPS proxy settings. Use a controlled staff inbox to request a verification link or password reset. Confirm that the email arrives and that the link returns to the intended site. In development, the default console backend sends nothing externally.
+- **Invoices.** Store a customer or supplier email and use **Email invoice** on the original branch’s receipt. **Send reminder** appears for unpaid sales. DakDot does not accept attachments, so the email contains the line items, total, payments and balance. **Download PDF** remains available in the workspace. Attachment-capable backends also receive the PDF.
+- **Delivery.** The server records accepted message IDs and status through the `dotsales.dakdot` logger. For invoices and reminders, the branch activity log includes the ID. Use the following command with that UUID to query the provider without displaying recipients or the body.
+
+```bash
+uv run python manage.py dakdot_status MESSAGE_UUID
+```
+
+`pending`, `queued` and `processing` are in progress. `sent` means the sending provider accepted the message. Inbox delivery can still fail. For `failed` or `unknown`, or if submission timed out, have the service administrator check the outcome before resending. Each submission makes at most three attempts with the same payload and idempotency key on transient failures. Clicking send again starts a separate submission. Check the application key on HTTP 401, the assigned sender domain on 403 and the message format or size on 400, 422 or 413. The [API schema](https://mail.dakdot.com/openapi.json) lists all constraints.
 
 ## First transaction
 

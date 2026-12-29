@@ -1,0 +1,3 @@
+{% if user.needs_email_verification %}
+<p class="notice info"><a href="{% url 'account_email' %}">Verify your email</a> before adding a sign-in method. Send a verification link to each unverified address and confirm it in your inbox.</p>
+{% endif %}

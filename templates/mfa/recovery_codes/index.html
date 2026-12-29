@@ -1,0 +1,17 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Recovery codes{% endblock %}
+{% block content %}
+<h1>Recovery codes</h1>
+<p class="intro">Save these codes somewhere private and separate from your device. If you lose access to your passkey or authenticator, enter your password and then one unused code.</p>
+<p>{{ unused_codes|length }} of {{ total_count }} codes remaining. Each works once.</p>
+{% if can_view_codes %}
+  <label for="recovery_codes">Unused codes</label>
+  <textarea id="recovery_codes" rows="{{ unused_codes|length }}" readonly spellcheck="false">{% for code in unused_codes %}{{ code }}{% if not forloop.last %}
+{% endif %}{% endfor %}</textarea>
+{% endif %}
+<p class="actions">
+  {% if can_download_codes %}<a class="btn" href="{% url 'mfa_download_recovery_codes' %}">Download codes</a>{% endif %}
+  {% if can_generate_codes %}<a href="{% url 'mfa_generate_recovery_codes' %}">Generate new codes</a>{% endif %}
+</p>
+<p><a href="{% url 'mfa_index' %}">Back to account security</a></p>
+{% endblock %}

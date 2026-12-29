@@ -601,6 +601,7 @@ dependencies = [
     { name = "gunicorn" },
     { name = "openpyxl" },
     { name = "psycopg2-binary" },
+    { name = "requests" },
     { name = "resend" },
     { name = "whitenoise" },
 ]
@@ -626,6 +627,7 @@ requires-dist = [
     { name = "gunicorn", specifier = ">=23.0.0" },
     { name = "openpyxl", specifier = ">=3.1.5" },
     { name = "psycopg2-binary", specifier = ">=2.9.10" },
+    { name = "requests", specifier = ">=2.32.5" },
     { name = "resend", specifier = ">=2.13.1" },
     { name = "whitenoise", specifier = ">=6.12.0" },
 ]

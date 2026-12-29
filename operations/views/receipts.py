@@ -5,6 +5,9 @@ from django.contrib.auth.decorators import login_required
 from django.core.exceptions import PermissionDenied, ValidationError
 from django.core.mail import EmailMessage
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
+
+from dotsales.dakdot import DakDotError
 
 from .. import forms as f
 from .. import services as s
@@ -18,7 +21,13 @@ from .common import context
 @login_required
 def receipt(request, pk):
     ctx = context(request, "receipt")
-    doc = get_object_or_404(Document, pk=pk, branch__in=ctx["branches"])
+    doc = get_object_or_404(
+        Document.objects.select_related("branch__company", "party").prefetch_related(
+            "related"
+        ),
+        pk=pk,
+        branch__in=ctx["branches"],
+    )
     key = {
         "sale": "sales",
         "purchase": "purchases",
@@ -32,9 +41,8 @@ def receipt(request, pk):
         raise PermissionDenied
     if request.GET.get("pdf"):
         return invoice(doc)
-    if request.method == "POST" and (
-        not ctx["branch"] or doc.branch_id != ctx["branch"].pk
-    ):
+    active_branch = doc.branch == ctx["branch"]
+    if request.method == "POST" and not active_branch:
         raise PermissionDenied
     if request.method == "POST" and request.POST.get("send") in ("invoice", "reminder"):
         if (
@@ -50,18 +58,30 @@ def receipt(request, pk):
         subject = "Payment reminder" if reminder else "Invoice"
         mail = EmailMessage(
             f"{doc.branch.company} · {subject} #{doc.pk}",
-            f"{doc} · Total UGX {doc.total:,}. Outstanding UGX {doc.balance:,}. Due {doc.due or 'on receipt'}.",
+            render_to_string(
+                "components/invoice.txt",
+                {"doc": doc, "paid": doc.total - doc.balance, "reminder": reminder},
+            ),
             to=[doc.party.email],
         )
-        mail.attach(f"invoice-{doc.pk}.pdf", invoice(doc).content, "application/pdf")
         try:
-            if mail.send():
-                s.log(doc.branch, request.user, f"{subject} sent for #{doc.pk}")
-                messages.success(
-                    request, "Message submitted to the configured email backend."
+            if getattr(mail.get_connection(), "supports_attachments", True):
+                mail.attach(
+                    f"invoice-{doc.pk}.pdf", invoice(doc).content, "application/pdf"
                 )
+            if mail.send():
+                detail = f"{subject} submitted for #{doc.pk}"
+                if hasattr(mail, "dakdot_id"):
+                    detail += f" · DakDot {mail.dakdot_id}"
+                s.log(doc.branch, request.user, detail)
+                messages.success(request, f"{subject} submitted for delivery.")
             else:
                 messages.error(request, "Message was not sent.")
+        except DakDotError:
+            messages.error(
+                request,
+                "Email submission unconfirmed. Ask your administrator to check DakDot before resending.",
+            )
         except (SMTPException, OSError):
             messages.error(request, "Check email settings.")
         return redirect("receipt", pk=pk)
@@ -82,10 +102,12 @@ def receipt(request, pk):
             messages.error(request, " ".join(e.messages))
     ctx.update(
         doc=doc,
+        active_branch=active_branch,
         title=str(doc),
         methods=s.FUNDS,
         change=doc.tendered - doc.paid,
-        refundable=doc.kind in ("sale", "purchase")
+        refundable=active_branch
+        and doc.kind in ("sale", "purchase")
         and "returns" in ctx["allowed"]
         and not doc.related.filter(kind="return").exists(),
     )

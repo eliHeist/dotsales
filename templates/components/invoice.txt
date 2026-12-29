@@ -1,0 +1,12 @@
+{% load humanize %}{% autoescape off %}{{ doc.branch }}
+{% if reminder %}Payment reminder · {% endif %}{{ doc }} · {{ doc.created|date:"j M Y" }}
+{{ doc.party.name }}
+
+{% for item in doc.lines.all %}{{ item.description }} × {{ item.quantity }} · UGX {{ item.amount|intcomma }}
+{% if item.serials %}IMEI {{ item.serials }}
+{% endif %}{% endfor %}
+Total UGX {{ doc.total|intcomma }}
+Paid UGX {{ paid|intcomma }}
+Outstanding UGX {{ doc.balance|intcomma }}
+{% if doc.balance %}Due {{ doc.due|default:"on receipt" }}
+{% endif %}{% endautoescape %}

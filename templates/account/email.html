@@ -1,0 +1,27 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Email addresses{% endblock %}
+{% block content %}
+<h1>Email addresses</h1>
+<p class="intro">Verify every address on your account before adding a passkey or authenticator app. Open the link in your inbox and confirm the address.</p>
+{% for address in emailaddresses %}
+<form method="post" class="setting">
+  {% csrf_token %}<input type="hidden" name="email" value="{{ address.email }}">
+  <h2>{{ address.email }}</h2>
+  <p>{% if address.primary or address.email == user.email|lower %}Primary · {% endif %}{% if address.verified %}Verified{% else %}Verification needed{% endif %}</p>
+  <div class="actions">
+    {% if not address.verified %}<button name="action_send">Send verification link</button>
+    {% elif not address.primary and address.email != user.email|lower %}<button name="action_primary">Make primary</button>{% endif %}
+    {% if not address.primary and address.email != user.email|lower %}<button class="secondary danger" name="action_remove" data-confirm="Remove this address from your account?">Remove address</button>{% endif %}
+  </div>
+</form>
+{% endfor %}
+{% if user.authenticator_set.exists %}
+<p class="notice info">Adding another email address is unavailable while two-step verification is on.</p>
+{% elif can_add_email %}
+<form method="post" class="setting">
+  {% csrf_token %}<h2>Add another address</h2>
+  {{ form.as_p }}
+  <div class="actions"><button class="secondary" name="action_add">Add email</button></div>
+</form>
+{% endif %}
+{% endblock %}

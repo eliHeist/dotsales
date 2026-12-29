@@ -40,3 +40,21 @@ EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="dotsales@localhost")
 TO_EMAILS = env.list("TO_EMAILS", default=[])
 OFFLINE_CHECKOUT = env.bool("OFFLINE_CHECKOUT", default=False)
+
+DAKDOT_URL = env("DAKDOT_URL", default="https://mail.dakdot.com")
+DAKDOT_API_KEY = env("DAKDOT_API_KEY", default="")
+DAKDOT_FROM_EMAIL = env("DAKDOT_FROM_EMAIL", default="")
+
+# Only the provider receipt ID and status are logged for accepted messages.
+LOGGING = {
+    "version": 1,
+    "disable_existing_loggers": False,
+    "handlers": {"mail_status": {"class": "logging.StreamHandler"}},
+    "loggers": {
+        "dotsales.dakdot": {
+            "handlers": ["mail_status"],
+            "level": "INFO",
+            "propagate": False,
+        },
+    },
+}

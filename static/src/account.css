@@ -1,0 +1,215 @@
+.auth {
+  background: radial-gradient(ellipse at 50% 0, #deeeff, transparent 62%), #f5f8fc;
+  min-height: 100vh;
+}
+.auth header {
+  padding: 0 clamp(14px, 4vw, 64px);
+  gap: clamp(10px, 2vw, 28px);
+}
+.auth header a {
+  color: white;
+}
+.auth main {
+  width: min(92vw, 458px);
+  margin: clamp(24px, 8vh, 86px) auto;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+.auth .manage {
+  width: min(94vw, 880px);
+  display: grid;
+  grid-template-columns: 210px minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.auth nav,
+.auth .account-links {
+  display: grid;
+  gap: 4px;
+}
+.auth nav {
+  padding-top: 14px;
+}
+.auth nav p {
+  margin: 0 0 12px;
+  color: var(--muted);
+}
+.auth nav a {
+  font-weight: 600;
+  color: var(--ink);
+  padding: 11px 13px;
+  border-radius: 8px;
+}
+.auth nav a:hover,
+.auth nav [aria-current] {
+  background: #d9eaff;
+  color: #07488c;
+  text-decoration: none;
+}
+.auth .account-content {
+  padding: clamp(20px, 4vw, 36px);
+  box-shadow: 0 10px 38px #133b6410;
+  border-radius: 16px;
+}
+.auth h1 {
+  line-height: 1.24;
+  margin: 0 0 12px;
+}
+.auth .intro,
+.auth .setting p,
+.auth .hint,
+.auth .helptext,
+.auth form ul:not(.errorlist),
+.auth .footnote {
+  color: var(--muted);
+  line-height: 1.6;
+}
+.auth .intro {
+  margin: 0 0 22px;
+}
+.auth .hint,
+.auth .helptext,
+.auth form ul,
+.auth .footnote {
+  font-size: 13px;
+}
+.auth .helptext {
+  display: block;
+  margin-top: 6px;
+}
+.auth .footnote,
+.auth .back {
+  text-align: center;
+  margin: 24px 0 0;
+}
+.auth form p {
+  margin: 16px 0;
+}
+.auth label {
+  font-weight: 550;
+}
+.auth input:not([type=checkbox],[type=radio]),
+.auth textarea,
+.auth button {
+  width: 100%;
+  min-height: 44px;
+  margin-top: 6px;
+}
+.auth img {
+  display: block;
+  margin: auto;
+  max-width: 100%;
+}
+.auth textarea {
+  font-family: monospace;
+}
+.auth .label-row,
+.auth .actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.auth .actions {
+  justify-content: start;
+  gap: 16px;
+}
+.auth .actions button {
+  width: auto;
+}
+.auth .password-input {
+  display: block;
+  position: relative;
+}
+.auth .password-input input {
+  padding-right: 68px;
+}
+.auth .password-input button {
+  position: absolute;
+  right: 3px;
+  top: 3px;
+  width: 60px;
+  padding: 4px;
+  white-space: nowrap;
+  min-height: 38px;
+  background: transparent;
+  color: var(--blue);
+  font-size: 13px;
+}
+.auth .password-input button:hover {
+  background: #edf6ff;
+}
+.auth .separator {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 16px 0 10px;
+  color: var(--muted);
+}
+.separator::before,
+.separator::after {
+  content: "";
+  background: var(--line);
+  flex: 1;
+  height: 1px;
+}
+.auth #passkey_login {
+  gap: 10px;
+  color: var(--ink);
+}
+.auth #key-status {
+  margin: 12px 0;
+}
+.auth .setting {
+  border-top: 1px solid var(--line);
+  padding: 20px 0;
+}
+.auth .setting p {
+  margin: 6px 0 14px;
+}
+.auth .setting:last-child {
+  padding-bottom: 0;
+}
+.danger {
+  color: #b33132;
+}
+@media (max-width: 720px) {
+  .auth main {
+    margin: 20px auto;
+  }
+  .auth .manage {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .auth nav {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    padding: 0;
+    font-size: 13px;
+  }
+  .auth nav h2 {
+    display: none;
+  }
+  .auth nav p {
+    margin: 0;
+  }
+  .auth .account-links {
+    grid-column: 1 / -1;
+    grid-template-columns: repeat(4, auto);
+    order: 1;
+    margin-top: 6px;
+    font-size: clamp(12px, 3.5vw, 14px);
+  }
+  .auth nav a {
+    text-align: center;
+    padding: 10px 4px;
+  }
+  .auth nav button {
+    margin-top: 0;
+    min-height: 34px;
+  }
+  .auth header a:not(.brand) {
+    font-size: 12px;
+  }
+}

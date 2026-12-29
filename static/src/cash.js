@@ -138,6 +138,7 @@ function row(parent, label, action, fn) {
 }
 function render() {
   el("branch").textContent = state.branch;
+  const selected = el("product").value;
   el("product").replaceChildren(new Option("Choose a product", ""));
   for (const p of state.products) {
     if (available(p) > 0)
@@ -154,7 +155,13 @@ function render() {
         ),
       );
   }
-  el("basket").replaceChildren();
+  if (Array.from(el("product").options).some((option) => option.value === selected)) {
+    el("product").value = selected;
+  } else {
+    el("serials").value = "";
+  }
+  el("record").disabled = !cart.length || state.blocked;
+  el("basket").textContent = cart.length ? "" : "Add an item to start a sale.";
   cart.forEach((i, n) =>
     row(
       "basket",
@@ -169,7 +176,7 @@ function render() {
     ),
   );
   el("total").textContent = "UGX " + money(total(cart));
-  el("queue").replaceChildren();
+  el("queue").textContent = state.pending.length ? "" : "No pending receipts.";
   for (const o of state.pending) {
     row(
       "queue",
@@ -279,10 +286,18 @@ el("scan").onkeydown = (e) => {
       available(x) > 0 &&
       (x.barcode === code || x.codes.includes(code)),
   );
-  if (!p) return statusLine("No matching stock.");
+  if (!p) {
+    el("product").value = "";
+    el("serials").value = "";
+    e.target.select();
+    return statusLine("No matching stock.");
+  }
   el("product").value = p.batch;
-  if (p.codes.includes(code)) el("serials").value = code;
+  el("serials").value = p.codes.includes(code) ? code : "";
   e.target.value = "";
+};
+el("product").onchange = () => {
+  el("serials").value = "";
 };
 el("item").onsubmit = (e) => {
   e.preventDefault();
@@ -351,15 +366,18 @@ el("sale").onsubmit = async (e) => {
 el("lock").onclick = () => location.reload();
 el("print").onclick = () => window.print();
 el("clear").onclick = async () => {
-  if (state.pending.length || busy)
-    return statusLine("Resolve pending transactions before clearing.");
+  if (state.pending.length || busy || cart.length)
+    return statusLine("Finish the basket and resolve pending receipts before clearing.");
   if (confirm("Remove the saved register from this device?")) {
     await store(null);
     location.reload();
   }
 };
-el("sync").onclick = () =>
-  cart.length ? statusLine("Finish the current basket first.") : sync();
+el("sync").onclick = () => {
+  if (!navigator.onLine) return statusLine("Offline. Reconnect to sync pending receipts.");
+  if (cart.length) return statusLine("Finish the current basket first.");
+  return sync();
+};
 window.addEventListener("online", sync);
 window.addEventListener("offline", () => {
   if (state) render();

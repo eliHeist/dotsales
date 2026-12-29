@@ -1,0 +1,19 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Add passkey{% endblock %}
+{% block content %}
+<h1>Add a passkey</h1>
+<p class="intro">Choose a name you’ll recognize, such as “Work laptop”. When prompted, confirm with your device PIN, face or fingerprint.</p>
+<form method="post">
+  {% csrf_token %}{{ form.non_field_errors }}{{ form.credential }}{{ form.credential.errors }}
+  <p><label for="{{ form.name.id_for_label }}">Key name</label>{{ form.name }}{{ form.name.errors }}</p>
+  <label>{{ form.passwordless }} Allow sign-in without a password</label>
+  <p class="hint">Leave this on for a passkey. Turn it off to register a security key for use after your password.</p>
+  <button type="button" id="mfa_webauthn_add" disabled>Create passkey</button>
+</form>
+<p><a href="{% url 'mfa_list_webauthn' %}">Cancel</a></p>
+{% include "mfa/webauthn/snippets/scripts.html" %}
+{{ js_data|json_script:"js_data" }}
+<script data-allauth-onload="allauth.webauthn.forms.addForm" type="application/json">
+{"ids":{"add":"mfa_webauthn_add","passwordless":"{{ form.passwordless.auto_id }}","credential":"{{ form.credential.auto_id }}","data":"js_data"}}
+</script>
+{% endblock %}

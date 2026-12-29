@@ -1,0 +1,11 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Remove key{% endblock %}
+{% block content %}
+<h1>Remove this key?</h1>
+<p><strong>{{ authenticator.wrap.name }}</strong> will no longer work for this DotSales account. Check that you have another way to sign in before continuing.</p>
+<form method="post">
+  {% csrf_token %}
+  <button class="danger secondary">Remove key</button>
+</form>
+<p><a href="{% url 'mfa_list_webauthn' %}">Cancel</a></p>
+{% endblock %}

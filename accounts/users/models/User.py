@@ -118,3 +118,7 @@ class User(AbstractBaseUser, PermissionsMixin):
         for group in user_obj.c_groups.all():
             for perm in group.permissions.all():
                 yield f"{perm.content_type.app_label}.{perm.codename}"
+
+    @property
+    def needs_email_verification(self):
+        return self.emailaddress_set.filter(verified=False).exists()

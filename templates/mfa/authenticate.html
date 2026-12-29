@@ -1,0 +1,27 @@
+{% extends "allauth/layouts/base.html" %}
+{% block head_title %}Verify sign-in{% endblock %}
+{% block content %}
+<h1>Verify your sign-in</h1>
+{% if js_data.request_options.publicKey.allowCredentials %}
+<p class="intro">Use a registered passkey or security key to finish signing in.</p>
+<form method="post">
+  {% csrf_token %}{{ webauthn_form.as_p }}
+  <button type="button" id="mfa_webauthn_authenticate" disabled>Use a passkey or security key</button>
+</form>
+{{ js_data|json_script:"js_data" }}
+{% include "mfa/webauthn/snippets/scripts.html" %}
+<script data-allauth-onload="allauth.webauthn.forms.authenticateForm" type="application/json">
+{"ids":{"authenticate":"mfa_webauthn_authenticate","credential":"{{ webauthn_form.credential.auto_id }}","data":"js_data"}}
+</script>
+<div class="separator">or</div>
+{% endif %}
+<form method="post">
+  {% csrf_token %}{{ form.non_field_errors }}
+  <p><label for="{{ form.code.id_for_label }}">Authenticator or recovery code</label>{{ form.code }}{{ form.code.errors }}</p>
+  <button>Verify code</button>
+</form>
+<form method="post" action="{% url 'account_logout' %}">
+  {% csrf_token %}<input type="hidden" name="next" value="{% url 'account_login' %}">
+  <button class="secondary">Cancel sign-in</button>
+</form>
+{% endblock %}
