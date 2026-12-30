@@ -34,7 +34,7 @@ ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
 ACCOUNT_ADAPTER = "operations.auth.StaffAdapter"
 MFA_SUPPORTED_TYPES = ["webauthn", "recovery_codes", "totp"]
 MFA_PASSKEY_LOGIN_ENABLED = True
-MFA_TOTP_ISSUER = "DotSales"
+MFA_TOTP_ISSUER = "TerekaOnline"
 MFA_WEBAUTHN_ALLOW_INSECURE_ORIGIN = (
     DEBUG
     and set(ALLOWED_HOSTS) <= {"localhost", "127.0.0.1"}
@@ -55,12 +55,12 @@ NINJA_JWT = {
     "JWT_AUTH_COOKIE_PATH": "/",
 }
 
-MFA_ADAPTER = "operations.auth.DotSalesMFAAdapter"
+MFA_ADAPTER = "operations.auth.WorkspaceMFAAdapter"
 MFA_FORMS = {
     "add_webauthn": "operations.auth.PasskeyForm",
     "login_webauthn": "operations.auth.PasskeyLoginForm",
 }
-ACCOUNT_EMAIL_SUBJECT_PREFIX = "[DotSales] "
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "[TerekaOnline] "
 
 SECURE_SSL_REDIRECT = env.bool("HTTPS_REDIRECT", default=False)
 SECURE_HSTS_SECONDS = env.int("HSTS_SECONDS", default=0)

@@ -4,7 +4,7 @@
 <h1>Rename key</h1>
 <form method="post">
   {% csrf_token %}{{ form.as_p }}
-  <button>Save name</button>
+  <button><c-icon name="save" />Save name</button>
 </form>
 <p><a href="{% url 'mfa_list_webauthn' %}">Cancel</a></p>
 {% endblock %}

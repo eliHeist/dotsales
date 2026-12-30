@@ -1,6 +1,6 @@
-{% autoescape off %}Confirm your email address for DotSales.
+{% autoescape off %}Confirm your email address for TerekaOnline.
 
-{% if code %}Enter this verification code in DotSales.
+{% if code %}Enter this verification code in TerekaOnline.
 
 {{ code }}{% else %}Open this link and select Confirm to verify your address.
 
@@ -8,4 +8,4 @@
 
 If you didn’t request this, ignore this email. Keep the verification details private.
 
-DotSales · {{ current_site.domain }}{% endautoescape %}
+TerekaOnline · {{ current_site.domain }}{% endautoescape %}

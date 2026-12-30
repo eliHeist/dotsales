@@ -14,7 +14,7 @@ def send_password_setup_email(sender, instance, created, **kwargs):
                 form.save(
                     request=None,  # Optional: pass real request if available
                     from_email=settings.DEFAULT_FROM_EMAIL,
-                    custom_message='Welcome to Tereka Online! Click below to set your password.',
+                    custom_message='Welcome to TerekaOnline! Click below to set your password.',
                     reset_type="setup"
                 )
         except Exception as e:

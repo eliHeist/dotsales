@@ -8,7 +8,9 @@ if (menu) {
   const drawerOpen = () => mobile.matches && document.body.classList.contains("toggle");
   function toggleNavigation(toggled) {
     document.body.classList.toggle("toggle", toggled);
-    menu.setAttribute("aria-expanded", String(toggled === mobile.matches));
+    const expanded = toggled === mobile.matches;
+    menu.setAttribute("aria-expanded", String(expanded));
+    navigation.inert = !expanded;
   }
   function dismissOutside(event) {
     if (!profile.contains(event.target)) profile.open = false;
@@ -147,7 +149,7 @@ if ($("#catalog")) {
     if (row) $("select", row).focus();
   };
   lines.onclick = (e) => {
-    if (!e.target.matches(".remove")) return;
+    if (!e.target.closest(".remove")) return;
     const target = e.target.closest(".line");
     const next = target.nextElementSibling || target.previousElementSibling;
     target.remove();

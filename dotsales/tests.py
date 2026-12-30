@@ -13,7 +13,7 @@ from .dakdot import DakDotError, email_status
     EMAIL_BACKEND="dotsales.dakdot.DakDotEmailBackend",
     DAKDOT_URL="https://mail.example.org/",
     DAKDOT_API_KEY="test-key",
-    DAKDOT_FROM_EMAIL="DotSales <mail@example.org>",
+    DAKDOT_FROM_EMAIL="TerekaOnline <mail@example.org>",
 )
 class DakDotTests(TestCase):
     def setUp(self):
@@ -44,7 +44,7 @@ class DakDotTests(TestCase):
         self.assertEqual(
             json.loads(kwargs["data"]),
             {
-                "from": "DotSales <mail@example.org>",
+                "from": "TerekaOnline <mail@example.org>",
                 "to": ["test@example.org"],
                 "cc": ["office@example.org"],
                 "bcc": ["copy@example.org"],

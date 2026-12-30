@@ -5,7 +5,7 @@
 	<head>
 		<meta charset="UTF-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-		<title>Tereka Online - {{ title }}</title>
+		<title>TerekaOnline - {{ title }}</title>
 		<link rel="preconnect" href="https://fonts.googleapis.com" />
 		<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 		<link
@@ -22,9 +22,7 @@
 
 		<script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
 
-		<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=edit" />
-
-        <link href='https://cdn.boxicons.com/fonts/basic/boxicons.min.css' rel='stylesheet'>
+		<c-favicon />
 
 		<style>
 			@plugin "daisyui" {
@@ -65,34 +63,21 @@
 
                 background-color: var(--color-primary);
 
-                svg {
-                    stroke: var(--color-primary-content);
-                    stroke-width: 10;
-                    stroke-linecap: round;
-                    stroke-linejoin: round;
-                    transition: translate .5s, rotate .5s;
-                }
-
-                .line {
-                    stroke-dasharray: 60 31 60 300;
-                    transition: .5s;
-                }
-
-                &[aria-expanded="true"] .hamburger {
-                    translate: 2px -3px;
-                    rotate: .125turn;
-                }
-
-                &[aria-expanded="true"] .line {
-                    stroke-dasharray: 60 105 60 300;
-                    stroke-dashoffset: -90;
-                }
+                color: var(--color-primary-content);
+                align-items: center;
+                padding: .5rem;
+                gap: .5rem;
+            }
+            @media (prefers-reduced-motion: no-preference) {
+                .lucide-loader-circle { animation: spin 1s linear infinite; }
+                @keyframes spin { to { transform: rotate(360deg); } }
             }
 		</style>
 	</head>
 	<body
 		class="h-screen bg-white overflow-y-auto"
 		hx-headers='{"x-csrftoken": "{{ csrf_token }}"}'>
+		{% include "lucide.html" %}
 		{{ slot }} {% block content %}{% endblock %}
         {% if error_message %}
         <script>

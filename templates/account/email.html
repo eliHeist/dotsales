@@ -9,9 +9,9 @@
   <h2>{{ address.email }}</h2>
   <p>{% if address.primary or address.email == user.email|lower %}Primary · {% endif %}{% if address.verified %}Verified{% else %}Verification needed{% endif %}</p>
   <div class="actions">
-    {% if not address.verified %}<button name="action_send">Send verification link</button>
+    {% if not address.verified %}<button name="action_send"><c-icon name="send" />Send verification link</button>
     {% elif not address.primary and address.email != user.email|lower %}<button name="action_primary">Make primary</button>{% endif %}
-    {% if not address.primary and address.email != user.email|lower %}<button class="secondary danger" name="action_remove" data-confirm="Remove this address from your account?">Remove address</button>{% endif %}
+    {% if not address.primary and address.email != user.email|lower %}<button class="secondary danger" name="action_remove" data-confirm="Remove this address from your account?"><c-icon name="trash-2" />Remove address</button>{% endif %}
   </div>
 </form>
 {% endfor %}
@@ -21,7 +21,7 @@
 <form method="post" class="setting">
   {% csrf_token %}<h2>Add another address</h2>
   {{ form.as_p }}
-  <div class="actions"><button class="secondary" name="action_add">Add email</button></div>
+  <div class="actions"><button class="secondary" name="action_add"><c-icon name="plus" />Add email</button></div>
 </form>
 {% endif %}
 {% endblock %}

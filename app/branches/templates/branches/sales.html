@@ -39,7 +39,7 @@
         <div>
             <a class="btn btn-neutral" title="Create a sale" href="{% url 'branches:sales_form' branch.pk %}">
                 <span>Create a sale</span>
-                <i class='bx  bx-arrow-right-stroke'  ></i> 
+                <c-icon name="arrow-right" />
             </a>
         </div>
     </div>
@@ -111,10 +111,10 @@
                     {% if request.user|has_perm:"sales.change_sale" %}
 					<td class="flex justify-end">
 						<a
-							href="{% url 'branches:sales_form_update' branch.pk sale.pk %}"
+							href="{% url 'branches:sales_form_update' branch.pk sale.pk %}" aria-label="Edit sale"
 							class="btn btn-ghost btn-sm text-lg"
 							>
-                            <i class='bx  bx-edit'  ></i> 
+                            <c-icon name="pencil" />
                             </a
 						>
 					</td>

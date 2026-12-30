@@ -51,7 +51,7 @@ class Command(BaseCommand):
 
         def staff(login, first, groups, branches):
             user = User.objects.create_user(
-                f"{login}@dotsales.test",
+                f"{login}@terekaonline.test",
                 password,
                 company=company,
                 is_company_admin=login == "owner",

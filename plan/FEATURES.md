@@ -1,6 +1,6 @@
-# DotSales feature plan
+# TerekaOnline feature plan
 
-**Draft for feature confirmation** · Based on all six photos in this folder and the current DotSales workflows.
+**Draft for feature confirmation** · Based on all six photos in this folder and the current TerekaOnline workflows.
 
 ## Business priority
 
@@ -10,7 +10,7 @@ This is especially useful for multi-branch retailers and wholesalers. A phone sh
 
 ## What carries forward
 
-DotSales already supports companies, branches, users and permission groups, product codes and branch assignments, dated stock batches, costs, selling prices, multi-item sales, and multiple payments by cash, mobile money or bank. Keep paid, partially paid and credit sales, sale history, branch stock balances and date-filtered income, debt and profit analysis.
+TerekaOnline already supports companies, branches, users and permission groups, product codes and branch assignments, dated stock batches, costs, selling prices, multi-item sales, and multiple payments by cash, mobile money or bank. Keep paid, partially paid and credit sales, sale history, branch stock balances and date-filtered income, debt and profit analysis.
 
 Today, batch availability is received quantity less sold quantity. Debt is attached to individual sales. The main change is to explain other stock movements and connect balances across transactions.
 

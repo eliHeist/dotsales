@@ -180,10 +180,8 @@
                                 <td class="text-right hidden md:table-cell" x-text="getBatch(item).selling_price.toLocaleString()"></td>
                                 <td class="text-right hidden md:table-cell" x-text="(getBatch(item).selling_price * item.quantity).toLocaleString()"></td>
                                 <td>
-                                    <button type="button" class="btn btn-sm btn-ghost btn-square" @click="removeFromSale(item)">
-                                        <span class="">
-                                            &times;
-                                        </span>
+                                    <button type="button" class="btn btn-sm btn-ghost btn-square" @click="removeFromSale(item)" aria-label="Remove line">
+                                        <c-icon name="trash-2" />
                                     </button>
                                 </td>
                             </tr>

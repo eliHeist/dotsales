@@ -4,15 +4,16 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Help and documentation · DotSales</title>
-  <link rel="icon" href="{% static 'src/mark.svg' %}">
+  <title>Help and documentation · TerekaOnline</title>
+  <c-favicon />
   <link rel="stylesheet" href="{% static 'src/style.css' %}">
 </head>
 <body class="guide" id="top">
+{% include "lucide.html" %}
 <header>
   <c-brand /><div class="spacer"></div>
-  {% if user.is_authenticated %}<a href="{% url 'home' %}">Back to workspace →</a>
-  {% else %}<a href="{% url 'account_login' %}">Sign in →</a>{% endif %}
+  {% if user.is_authenticated %}<a href="{% url 'home' %}">Back to workspace <c-icon name="arrow-right" /></a>
+  {% else %}<a href="{% url 'account_login' %}">Sign in <c-icon name="arrow-right" /></a>{% endif %}
 </header>
 <main>
   <h1>Help and documentation</h1>
@@ -50,40 +51,40 @@
       </section>
       <section id="team">
         <h2>Branches and staff</h2>
-        <p>Owners create the first branch after signing in. Under <strong>Administration → User accounts → Add</strong>, set the staff email and initial password, select branches and assign groups. Share access privately. Staff can change their own password in the account menu.</p>
+        <p>Owners create the first branch after signing in. Under <strong>Administration <c-icon name="chevron-right" size="15" /> User accounts <c-icon name="chevron-right" size="15" /> Add</strong>, set the staff email and initial password, select branches and assign groups. Share access privately. Staff can change their own password in the account menu.</p>
         <p>The top selector sets the current branch. Finish or save your work before switching. Missing menu items usually mean your group lacks access. Ask the owner to check your branches and groups.</p>
       </section>
       <section id="stock">
         <h2>Products and stock</h2>
         <ol>
-          <li>In <strong>Catalog → Products &amp; variants</strong>, add each sellable variant with its price, unit and barcode. Select the branches that sell it.</li>
-          <li>Use <strong>Inventory → Opening stock</strong> once for existing quantities. For a delivery, add the supplier and record a <strong>New purchase</strong>. Cost is per base unit. Two packs of 12 receive 24 units.</li>
+          <li>In <strong>Catalog <c-icon name="chevron-right" size="15" /> Products &amp; variants</strong>, add each sellable variant with its price, unit and barcode. Select the branches that sell it.</li>
+          <li>Use <strong>Inventory <c-icon name="chevron-right" size="15" /> Opening stock</strong> once for existing quantities. For a delivery, add the supplier and record a <strong>New purchase</strong>. Cost is per base unit. Two packs of 12 receive 24 units.</li>
           <li>For tracked products, enter one 15-digit IMEI per unit, separated by spaces, or supply the batch expiry date as required.</li>
           <li>Use <strong>Transfer stock</strong> to move items. At the destination, check the goods and confirm receipt under <strong>Incoming transfers</strong>.</li>
         </ol>
       </section>
       <section id="sale">
         <h2>Make a sale</h2>
-        <p>Check the branch, open a shift if required and choose <strong>New sale</strong>. Select a batch or scan a barcode or IMEI and press Enter. Check the quantity and price. Use <strong>Add line</strong> for another item or × to remove one.</p>
+        <p>Check the branch, open a shift if required and choose <strong>New sale</strong>. Select a batch or scan a barcode or IMEI and press Enter. Check the quantity and price. Use <strong>Add line</strong> for another item or the <strong>Remove line</strong> button to remove one.</p>
         <p>For credit, select a customer. Enter the amount tendered and account. For two payments, use different accounts and keep their sum within the invoice total. Review the balance or cash change before choosing <strong>Post transaction</strong>.</p>
       </section>
       <section id="receipts">
         <h2>Invoices and payments</h2>
         <p>Open a transaction number in sale or purchase history. Print or download a PDF. For email, save the address on the customer or supplier first, then choose <strong>Email invoice</strong> from the originating branch. DakDot sends the items in the message body. Submission confirms a handoff for delivery.</p>
-        <p>For unpaid sales, use <strong>Send reminder</strong> on the invoice. Use <strong>Trade parties → Collect payment</strong> at the original branch and select the customer and invoice. Use <strong>Pay supplier</strong> for purchases.</p>
+        <p>For unpaid sales, use <strong>Send reminder</strong> on the invoice. Use <strong>Trade parties <c-icon name="chevron-right" size="15" /> Collect payment</strong> at the original branch and select the customer and invoice. Use <strong>Pay supplier</strong> for purchases.</p>
         <p><strong>Return entire order</strong> reverses every line, refunds payments from the selected account and cancels the remaining balance. Check the transaction number before confirming.</p>
       </section>
       <section id="reports">
         <h2>Reports and shifts</h2>
         <p>Select a date range and scope, then choose <strong>Apply</strong>. Inventory alerts always refer to the current branch. Search the table, select a column heading to sort or choose <strong>Excel</strong> for all filtered rows. On small screens, scroll the table sideways.</p>
-        <p>Use <strong>Administration → My shift</strong> to record opening cash and close with the actual counted cash. Owners can set a summary email and require shifts in <strong>System settings</strong>.</p>
+        <p>Use <strong>Administration <c-icon name="chevron-right" size="15" /> My shift</strong> to record opening cash and close with the actual counted cash. Owners can set a summary email and require shifts in <strong>System settings</strong>.</p>
       </section>
       <section id="offline">
         <h2>Offline checkout</h2>
         <p>If enabled, open <strong>Offline cash register</strong> online on a trusted device. Create a separate local passphrase and wait for synchronization. Only walk-in cash sales are available offline.</p>
         <p>Reconnect with the same account, branch and shift. Finish the basket and choose <strong>Sync now</strong>. Reconcile any conflicts before marking them resolved or closing the shift. Lock the register when leaving. Clearing site data or losing the passphrase can permanently lose unsynced receipts.</p>
       </section>
-      <a href="#top">Back to top ↑</a>
+      <a href="#top">Back to top <c-icon name="arrow-up" /></a>
     </article>
   </div>
 </main>

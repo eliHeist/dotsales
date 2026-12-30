@@ -2,56 +2,64 @@
 <a class="skip" href="#content">Skip to content</a>
 <header>
   <button type="button" id="menu" aria-label="Toggle navigation" aria-controls="navigation" aria-expanded="false">
-    <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 5h18M3 12h18M3 19h18"/></svg>
+    <c-icon name="menu" size="22" /><c-icon name="x" size="22" />
   </button>
   <c-brand />
   <span class="company">{{ company.name }}</span>
   <div class="spacer"></div>
   {% if branch %}
-    <select id="branch" aria-label="Current branch">
-      {% for b in branches %}<option value="{{ b.pk }}" {% if b.pk == branch.pk %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
-    </select>
+    <div class="branch-picker">
+      <c-icon name="store" />
+      <select id="branch" aria-label="Current branch">
+        {% for b in branches %}<option value="{{ b.pk }}" {% if b.pk == branch.pk %}selected{% endif %}>{{ b.name }}</option>{% endfor %}
+      </select>
+      <c-icon name="chevron-down" size="15" />
+    </div>
   {% endif %}
-  <a class="header-help" href="{% url 'guide' %}" aria-label="Help and documentation" title="Help and documentation">?</a>
+  <a class="header-help" href="{% url 'guide' %}" aria-label="Help and documentation" title="Help and documentation"><c-icon name="circle-help" size="21" /></a>
   <details class="profile">
     <summary aria-label="User menu">{{ user.email|first|upper }}</summary>
     <section class="panel">
       <b>{{ user.email }}</b>
-      <a href="{% url 'mfa_index' %}">Account security</a>
-      <a href="{% url 'mfa_list_webauthn' %}">Passkeys</a>
-      <a href="{% url 'account_email' %}">Email addresses</a>
-      <a href="{% url 'account_change_password' %}">Change password</a>
-      <a href="{% url 'guide' %}">Help and documentation</a>
-      <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="secondary">Sign out</button></form>
+      <a href="{% url 'mfa_index' %}"><c-icon name="shield-check" />Account security</a>
+      <a href="{% url 'mfa_list_webauthn' %}"><c-icon name="key-round" />Passkeys</a>
+      <a href="{% url 'account_email' %}"><c-icon name="mail" />Email addresses</a>
+      <a href="{% url 'account_change_password' %}"><c-icon name="lock" />Change password</a>
+      <a href="{% url 'guide' %}"><c-icon name="book-open" />Help and documentation</a>
+      <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="secondary"><c-icon name="log-out" />Sign out</button></form>
     </section>
   </details>
 </header>
 <div class="backdrop" aria-hidden="true"></div>
 <aside id="navigation" aria-label="Workspace navigation">
-  {% for name,pages in nav.items %}
+  {% for name,icon,pages in nav %}
   <details name="navigation" {% if page in pages or page == "receipt" and forloop.first %}open{% endif %}>
-    <summary><svg viewBox="0 0 24 24" aria-hidden="true"><path d="{% cycle 'M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z' 'M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10' 'M3 4h17v16H3zM3 9h17M8 9v11' 'M4 21v-3a6 6 0 0112 0v3M10 4a4 4 0 100 8 4 4 0 100-8M18 6v6m-3-3h6' 'M3 20V9h4v11zM10 20V4h4v16zM17 20V12h4v8z' 'M12 2l9 4v5q0 7-9 11-9-4-9-11V6zM8 11l3 3 5-6' %}"/></svg>{{ name }}</summary>
+    <summary><c-icon :name="icon" size="19" />{{ name }}<c-icon name="chevron-right" size="16" /></summary>
     {% for key,name in pages.items %}
       <a href="{% url 'workspace' key %}" {% if page == key %}aria-current="page"{% endif %}>{{ name }}</a>
     {% endfor %}
   </details>
   {% endfor %}
   <div class="utilities">
-    {% if offline and "sale" in allowed %}<a href="{% url 'cash' %}">Offline cash register</a>{% endif %}
-    <a href="{% url 'mfa_index' %}">Account security</a>
-    <a href="{% url 'guide' %}">Help and documentation</a>
+    {% if offline and "sale" in allowed %}<a href="{% url 'cash' %}"><c-icon name="wifi-off" />Offline cash register</a>{% endif %}
+    <a href="{% url 'mfa_index' %}"><c-icon name="shield-check" />Account security</a>
+    <a href="{% url 'guide' %}"><c-icon name="book-open" />Help and documentation</a>
   </div>
 </aside>
 <main id="content" tabindex="-1">
-  <div class="trail"><a href="/">Home</a> {% if branch %}/ {{ branch.name }} {% endif %}/ {{ title }}</div>
+  <div class="trail">
+    <a href="/">Home</a>
+    {% if branch %}<c-icon name="chevron-right" size="13" />{{ branch.name }}{% endif %}
+    <c-icon name="chevron-right" size="13" />{{ title }}
+  </div>
   <div class="toolbar heading">
     <h1>{{ title }}</h1><div class="spacer"></div>
     {% if page == "overview" and branch %}
-      {% if "purchase" in allowed %}<a class="btn secondary" href="/work/purchase/">New purchase</a>{% endif %}
-      {% if "sale" in allowed %}<a class="btn" href="/work/sale/">+ New sale</a>{% endif %}
+      {% if "purchase" in allowed %}<a class="btn secondary" href="/work/purchase/"><c-icon name="package-plus" />New purchase</a>{% endif %}
+      {% if "sale" in allowed %}<a class="btn" href="/work/sale/"><c-icon name="plus" />New sale</a>{% endif %}
     {% endif %}
-    {% if branch and form and not show_form %}<a class="btn" href="{% querystring add=1 %}">+ Add</a>{% endif %}
-    {% if request.GET.party %}<a class="btn secondary" href="{{ request.path }}">Back to list</a>{% endif %}
+    {% if branch and form and not show_form %}<a class="btn" href="{% querystring add=1 %}"><c-icon name="plus" />Add</a>{% endif %}
+    {% if request.GET.party %}<a class="btn secondary" href="{{ request.path }}"><c-icon name="arrow-left" />Back to list</a>{% endif %}
   </div>
   {% include "components/notices.html" %}
   {% block content %}{% endblock %}

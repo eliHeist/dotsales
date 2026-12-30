@@ -1,10 +1,14 @@
 {
-  "name": "DotSales Cash Register",
-  "short_name": "DotSales",
+  "name": "TerekaOnline Cash Register",
+  "short_name": "TerekaOnline",
   "start_url": "/cash/",
   "scope": "/cash/",
   "display": "standalone",
-  "theme_color": "#075da6",
+  "theme_color": "#102950",
   "background_color": "#f5f7fa",
-  "icons": [{"src":"mark.svg","type":"image/svg+xml","sizes":"any"}]
+  "icons": [
+    {"src": "terekaonline-192.png", "type": "image/png", "sizes": "192x192"},
+    {"src": "terekaonline-512.png", "type": "image/png", "sizes": "512x512"},
+    {"src": "terekaonline.svg", "type": "image/svg+xml", "sizes": "any"}
+  ]
 }

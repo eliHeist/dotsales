@@ -5,31 +5,37 @@
 {% include "components/table_options.html" %}
 <label>From <input type="date" name="start" value="{{ start|date:'Y-m-d' }}"></label><label>To <input type="date" name="end" value="{{ end|date:'Y-m-d' }}"></label>
 {% if 'reports' in allowed %}<select aria-label="Report scope" name="scope"><option value="branch">{{ branch.name }}</option><option value="all" {% if all_branches %}selected{% endif %}>All permitted branches</option></select>{% endif %}
-<button class="secondary">Apply</button>
+<button class="secondary"><c-icon name="list-filter" />Apply</button>
 {% if request.GET.start or request.GET.end or request.GET.scope %}<a href="{% querystring start=None end=None scope=None p=None %}">Reset dates and scope</a>{% endif %}</form>{% endif %}
 {% if cards %}
 <div class="cards">
   {% for name,value,key in cards %}
     {% url 'workspace' key as link %}
     {% if key == 'sales' or key == 'income' %}
-      <c-metric :label="name" :value="value" href="{{ link }}?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}{% if all_branches %}&amp;scope=all{% endif %}" />
+      <c-metric :kind="key" :label="name" :value="value" href="{{ link }}?start={{ start|date:'Y-m-d' }}&amp;end={{ end|date:'Y-m-d' }}{% if all_branches %}&amp;scope=all{% endif %}" />
     {% else %}
-      <c-metric :label="name" :value="value" :href="link" />
+      <c-metric :kind="key" :label="name" :value="value" :href="link" />
     {% endif %}
   {% endfor %}
 </div>
 {% endif %}
 {% if alerts or series %}<div class="dashboard">
-{% if series %}<section class="panel"><h2>Daily sales <small>· UGX</small></h2><div class="chart">{% for label,v,h in series %}<div><small>{{ v|intcomma }}</small><i style="height:{{ h }}%"></i><span>{{ label }}</span></div>{% endfor %}</div></section>{% endif %}
-{% if alerts %}<section class="panel alerts"><h2>Inventory watch · {{ branch.name }}</h2>{% for label,n,key in alerts %}<a href="/work/{{ key }}/"><i></i>{{ label }}<b>{{ n }}</b> ›</a>{% endfor %}</section>{% endif %}</div>{% endif %}
+{% if series %}<section class="panel"><h2><c-icon name="chart-column" size="19" /> Daily sales <small>· UGX</small></h2><div class="chart">{% for label,v,h in series %}<div><small>{{ v|intcomma }}</small><i style="height:{{ h }}%"></i><span>{{ label }}</span></div>{% endfor %}</div></section>{% endif %}
+{% if alerts %}<section class="panel alerts"><h2><c-icon name="package-search" size="19" /> Inventory watch · {{ branch.name }}</h2>{% for label,n,key in alerts %}<a href="/work/{{ key }}/">
+  {% if key == "low" %}<c-icon name="package-minus" />
+  {% elif key == "expiring" %}<c-icon name="clock" />
+  {% elif key == "expired" %}<c-icon name="calendar-x" />
+  {% else %}<c-icon name="archive" />{% endif %}
+  {{ label }}<b>{{ n }}</b><c-icon name="chevron-right" size="16" />
+</a>{% endfor %}</section>{% endif %}</div>{% endif %}
 {% if page == "overview" and not cards and not alerts and not headers %}
 <section class="panel"><h2>Welcome to {{ branch.name }}</h2>
 <p>Use the navigation menu to open the tools assigned to you. If a tool is missing, ask your company owner to review your access.</p>
 <a href="/work/shifts/">My shift</a> · <a href="{% url 'guide' %}">Read the guide</a></section>
 {% endif %}
 {% if shift %}<form class="panel toolbar" method="post">{% csrf_token %}<input type="hidden" name="branch_id" value="{{ branch.pk }}">{{ shift.kind }} · opened {{ shift.opened }} <label>Closing cash <input required type="number" name="counted" min="0"></label><button>Close shift</button></form>{% endif %}
-{% for item in incoming %}<form method="post" class="panel">{% csrf_token %}<input type="hidden" name="branch_id" value="{{ branch.pk }}">{{ item }} from {{ item.branch }}{% for line in item.lines.all %}<p>{{ line.description }} × {{ line.quantity }} {{ line.serials }}</p>{% endfor %}<button name="receive" value="{{ item.pk }}">Confirm receipt</button></form>{% endfor %}
+{% for item in incoming %}<form method="post" class="panel">{% csrf_token %}<input type="hidden" name="branch_id" value="{{ branch.pk }}">{{ item }} from {{ item.branch }}{% for line in item.lines.all %}<p>{{ line.description }} × {{ line.quantity }} {{ line.serials }}</p>{% endfor %}<button name="receive" value="{{ item.pk }}"><c-icon name="check" />Confirm receipt</button></form>{% endfor %}
 {% if show_form and form %}{% include "components/editor.html" %}{% endif %}
-{% if groups %}<section class="panel"><h2>Built-in groups</h2>{% for g in groups %}<details><summary>{{ g.description }}</summary>{{ g.permissions.all|join:", " }}</details>{% endfor %}</section>{% endif %}
+{% if groups %}<section class="panel"><h2>Built-in groups</h2>{% for g in groups %}<details><summary><c-icon name="chevron-right" /> {{ g.description }}</summary>{{ g.permissions.all|join:", " }}</details>{% endfor %}</section>{% endif %}
 {% if headers %}{% include "components/table.html" %}{% endif %}
 {% endblock %}

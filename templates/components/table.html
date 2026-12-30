@@ -11,7 +11,7 @@
       {% if all_branches %}<input type="hidden" name="scope" value="all">{% endif %}
       {% if request.GET.party %}<input type="hidden" name="party" value="{{ request.GET.party }}">{% endif %}
       {% include "components/table_options.html" %}
-      <button class="secondary">Search</button>
+      <button class="secondary"><c-icon name="search" />Search</button>
       {% if q %}<a href="{% querystring q=None p=None %}">Clear</a>{% endif %}
     </form>
     <div class="spacer"></div>
@@ -21,8 +21,8 @@
       <option {% if size == "50" %}selected{% endif %}>50</option>
       <option {% if size == "100" %}selected{% endif %}>100</option>
     </select>
-    <a href="{% querystring export=1 %}" download>↓ Excel</a>
-    <button type="button" class="secondary print">Print</button>
+    <a href="{% querystring export=1 %}" download><c-icon name="download" /> Excel</a>
+    <button type="button" class="secondary print"><c-icon name="printer" />Print</button>
   </div>
   <div class="scroll" role="region" aria-label="{{ title }} records" tabindex="0">
     <table>
@@ -30,7 +30,11 @@
         {% for h in headers %}
         {% with idx=forloop.counter0|stringformat:"s" %}
         <th scope="col" {% if request.GET.sort == idx %}aria-sort="ascending"{% elif request.GET.sort == '-'|add:idx %}aria-sort="descending"{% endif %}>
-          <a href="{% if request.GET.sort == idx %}{% querystring sort='-'|add:idx p=None %}{% else %}{% querystring sort=idx p=None %}{% endif %}">{{ h }} <span aria-hidden="true">{% if request.GET.sort == idx %}↑{% elif request.GET.sort == '-'|add:idx %}↓{% else %}↕{% endif %}</span></a>
+          <a href="{% if request.GET.sort == idx %}{% querystring sort='-'|add:idx p=None %}{% else %}{% querystring sort=idx p=None %}{% endif %}">{{ h }}
+            {% if request.GET.sort == idx %}<c-icon name="arrow-up" size="14" />
+            {% elif request.GET.sort == '-'|add:idx %}<c-icon name="arrow-down" size="14" />
+            {% else %}<c-icon name="arrow-up-down" size="14" />{% endif %}
+          </a>
         </th>
         {% endwith %}
         {% endfor %}
@@ -44,22 +48,23 @@
           {% endfor %}
           {% if edit or statement %}
           <td>
-            {% if edit %}<a href="{% querystring edit=edit add=None %}">Edit</a>{% endif %}
-            {% if statement %}<a href="?party={{ statement }}">Statement</a>{% endif %}
+            {% if edit %}<a href="{% querystring edit=edit add=None %}"><c-icon name="pencil" size="15" /> Edit</a>{% endif %}
+            {% if statement %}<a href="?party={{ statement }}"><c-icon name="file-text" size="15" /> Statement</a>{% endif %}
           </td>
           {% endif %}
         </tr>
-        {% empty %}
-        <tr><td class="empty" colspan="20">{% if q %}No records match “{{ q }}”. <a href="{% querystring q=None p=None %}">Clear search</a>{% else %}No records found{% endif %}</td></tr>
         {% endfor %}
       </tbody>
     </table>
   </div>
+  {% if not results %}
+    <div class="empty">{% if q %}No records match “{{ q }}”. <a href="{% querystring q=None p=None %}">Clear search</a>{% else %}No records found{% endif %}</div>
+  {% endif %}
   <div class="toolbar">
     <small>{{ results.paginator.count }} record{{ results.paginator.count|pluralize }}</small>
     <div class="spacer"></div>
-    {% if results.has_previous %}<a href="{% querystring p=results.previous_page_number %}">Previous</a>{% endif %}
+    {% if results.has_previous %}<a href="{% querystring p=results.previous_page_number %}"><c-icon name="chevron-left" /> Previous</a>{% endif %}
     Page {{ results.number }} of {{ results.paginator.num_pages }}
-    {% if results.has_next %}<a href="{% querystring p=results.next_page_number %}">Next</a>{% endif %}
+    {% if results.has_next %}<a href="{% querystring p=results.next_page_number %}">Next <c-icon name="chevron-right" /></a>{% endif %}
   </div>
 </section>

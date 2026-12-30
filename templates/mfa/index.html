@@ -8,7 +8,7 @@
   <h2>Passkeys and security keys</h2>
   <p>A passkey lets you sign in with your fingerprint, face or device PIN. A security key can also be your second step after a password.</p>
   <div class="actions">
-    <a class="btn" href="{% url 'mfa_list_webauthn' %}">Manage passkeys</a>
+    <a class="btn" href="{% url 'mfa_list_webauthn' %}"><c-icon name="key-round" />Manage passkeys</a>
     <small>{{ authenticators.webauthn|length }} registered</small>
   </div>
 </div>
@@ -18,7 +18,7 @@
   {% if authenticators.totp %}
   <a class="btn secondary" href="{% url 'mfa_deactivate_totp' %}">Deactivate app</a>
   {% elif not user.needs_email_verification %}
-  <a class="btn secondary" href="{% url 'mfa_activate_totp' %}">Set up authenticator</a>
+  <a class="btn secondary" href="{% url 'mfa_activate_totp' %}"><c-icon name="smartphone" />Set up authenticator</a>
   {% endif %}
 </div>
 <div class="setting">
@@ -27,7 +27,7 @@
   {% with unused=authenticators.recovery_codes.get_unused_codes|length %}
     <p>{{ unused }} remaining. Each code can replace your second step once. Store them somewhere private and separate from your device.</p>
     <div class="actions">
-      {% if unused and not MFA_RECOVERY_CODES_SHOW_ONCE %}<a class="btn secondary" href="{% url 'mfa_view_recovery_codes' %}">View codes</a>{% endif %}
+      {% if unused and not MFA_RECOVERY_CODES_SHOW_ONCE %}<a class="btn secondary" href="{% url 'mfa_view_recovery_codes' %}"><c-icon name="file-text" />View codes</a>{% endif %}
       <a href="{% url 'mfa_generate_recovery_codes' %}">Generate new codes</a>
     </div>
   {% endwith %}

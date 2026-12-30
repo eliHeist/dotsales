@@ -5,6 +5,9 @@ from django.views.generic import RedirectView, TemplateView
 from api.api import global_api
 from operations.views import router
 
+admin.site.site_title = "TerekaOnline"
+admin.site.site_header = "TerekaOnline administration"
+
 urlpatterns = [
     path("help/", TemplateView.as_view(template_name="guide.html"), name="guide"),
     path(

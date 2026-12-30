@@ -1,10 +1,11 @@
 :root {
-  --blue: #095fbb;
+  --blue: #1759ce;
   --line: #dce2ea;
   --ink: #172b42;
   --muted: #53677c;
-  --rail: 240px;
-  --header: 60px;
+  --rail: 264px;
+  --header: 64px;
+  --ease: cubic-bezier(.2, .7, .25, 1);
   font-variant-numeric: tabular-nums;
   scroll-padding-top: calc(var(--header) + 16px);
   color: var(--ink);
@@ -24,7 +25,7 @@ h2 {
 }
 h1 {
   font-size: 26px;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: -0.75px;
 }
 h2 {
@@ -37,6 +38,35 @@ a {
 }
 a:hover {
   text-decoration: underline;
+}
+.lucide {
+  display: inline-block;
+  flex: none;
+  vertical-align: -0.2em;
+  stroke-width: 1.85;
+}
+.input-icon {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+.input-icon > .lucide,
+.branch-picker .lucide {
+  position: absolute;
+  left: 12px;
+  top: 50%;
+  transform: translateY(-50%);
+  pointer-events: none;
+  z-index: 1;
+}
+.input-icon > .lucide {
+  color: var(--muted);
+}
+.input-icon:focus-within > .lucide {
+  color: var(--blue);
+}
+.input-icon input {
+  padding-left: 39px;
 }
 small,
 .trail {
@@ -57,9 +87,29 @@ textarea {
   padding: 6px 10px;
   max-width: 100%;
 }
+/* Keep the native pickers and use Lucide for their visible controls. */
+@media (forced-colors: none) {
+  main select:not([multiple], [size]) {
+    appearance: none;
+    background: white url("lucide/chevron-down.svg") no-repeat right 10px center / 16px;
+    padding-right: 32px;
+  }
+  input::-webkit-calendar-picker-indicator {
+    background: url("lucide/calendar.svg") no-repeat center / 16px;
+    cursor: pointer;
+  }
+  input[type=search]::-webkit-search-cancel-button {
+    appearance: none;
+    background: url("lucide/x.svg") no-repeat center / 16px;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+  }
+}
 button,
 .btn {
   display: inline-flex;
+  gap: 7px;
   align-items: center;
   justify-content: center;
   background: var(--blue);
@@ -69,9 +119,9 @@ button,
   border-color: transparent;
   padding: 7px 15px;
 }
-button:hover,
+button:enabled:hover,
 .btn:hover {
-  background: #004f92;
+  background: #1048ac;
   text-decoration: none;
 }
 .secondary {
@@ -79,12 +129,21 @@ button:hover,
   color: var(--blue);
   border-color: #bac8d5;
 }
-.secondary:hover {
+.secondary:enabled:hover,
+a.secondary:hover {
   background: #edf6ff;
+  border-color: #91afd6;
 }
 :focus-visible {
   outline: 2px solid #4193d9;
   outline-offset: 2px;
+}
+input:not([type=checkbox], [type=radio]):focus,
+select:focus,
+textarea:focus {
+  outline: 2px solid transparent;
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #1759ce20;
 }
 input[type="checkbox"] {
   vertical-align: middle;
@@ -94,42 +153,78 @@ input[type="checkbox"] {
   width: 16px;
 }
 header {
-  background: #0b407a;
+  background: #102950;
   color: white;
   height: var(--header);
   display: flex;
   align-items: center;
   padding: 0 20px 0 8px;
-  gap: 16px;
+  gap: 14px;
   position: sticky;
   top: 0;
   z-index: 5;
 }
-#menu {
-  font-size: 19px;
+#menu,
+.header-help {
+  display: inline-grid;
+  place-items: center;
+  color: white;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 9px;
   background: transparent;
-  padding: 5px 10px;
+  padding: 0;
+}
+#menu .lucide-x {
+  display: none;
 }
 .brand {
   display: inline-flex;
   gap: 10px;
   align-items: center;
   color: white;
-  font-size: 19px;
-  font-weight: 650;
-  letter-spacing: -0.5px;
+  font-size: 21px;
+  font-weight: 750;
+  letter-spacing: -0.85px;
+  line-height: 1;
+}
+.brand:hover {
+  text-decoration: none;
+}
+.brand span span {
+  color: #77f7df;
+  font-weight: 600;
 }
 .company {
-  padding-left: 18px;
-  border-left: 1px solid #ffffff70;
+  padding-left: 16px;
+  border-left: 1px solid #ffffff45;
+  color: #dce9ff;
 }
 .spacer {
   flex: 1;
 }
-header select {
-  background: #103969;
-  border-color: #638bb9;
-  max-width: 36vw;
+.branch-picker {
+  position: relative;
+  max-width: min(34vw, 320px);
+  min-width: 0;
+}
+.branch-picker .lucide-chevron-down {
+  left: auto;
+  right: 10px;
+}
+.branch-picker select {
+  appearance: none;
+  background: #203c64;
+  color: white;
+  border-color: #53709a;
+  padding: 6px 32px 6px 38px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+.branch-picker select:is(:hover, :focus) {
+  background: #2b4c79;
+  border-color: #99c5fe;
 }
 summary {
   cursor: pointer;
@@ -167,12 +262,13 @@ aside {
   bottom: 0;
   overflow: auto;
   border-right: 1px solid var(--line);
-  padding: 14px 0;
+  padding: 14px 10px;
   z-index: 4;
 }
 aside summary,
 aside a {
-  padding: 9px 18px;
+  padding: 10px 11px;
+  border-radius: 8px;
   display: flex;
   align-items: center;
   gap: 11px;
@@ -181,22 +277,18 @@ aside a {
 aside summary {
   font-weight: 600;
 }
-aside svg {
-  width: 18px;
-  height: 18px;
-  stroke: var(--blue);
-  fill: none;
-  stroke-width: 1.65;
+aside summary > .lucide:first-child {
+  color: var(--blue);
 }
-aside summary:after {
-  content: "›";
+aside summary .lucide-chevron-right {
   margin-left: auto;
+  color: var(--muted);
 }
-aside details[open] summary:after {
+details[open] > summary .lucide-chevron-right {
   transform: rotate(90deg);
 }
 aside a {
-  padding-left: 47px;
+  padding: 9px 10px 9px 41px;
   font-size: 13px;
 }
 aside a:hover,
@@ -205,9 +297,8 @@ aside summary:hover {
   text-decoration: none;
 }
 aside [aria-current] {
-  background: #e6f2ff;
-  color: #065c9e;
-  box-shadow: inset 4px 0 var(--blue);
+  background: #e8f1ff;
+  color: #124eb3;
   font-weight: 600;
 }
 .utilities {
@@ -216,21 +307,20 @@ aside [aria-current] {
   padding-top: 12px;
 }
 .utilities a {
-  padding-left: 18px;
-  color: var(--blue);
+  padding: 10px 4px 10px 11px;
+  color: var(--muted);
+  font-weight: 500;
 }
 main {
   margin-left: var(--rail);
   padding: 22px clamp(14px, 2.5vw, 44px) 60px;
   max-width: 1800px;
 }
-.toggle aside {
-  display: none;
-}
-.toggle main {
-  margin-left: 0;
-}
 .trail {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
   margin-bottom: 10px;
 }
 .toolbar,
@@ -270,14 +360,20 @@ main {
   gap: 16px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
+.cards, .dashboard {
+  margin-bottom: 18px;
+}
+.cards .panel, .dashboard .panel {
+  margin: 0;
+}
 .metric {
   color: var(--ink);
-  position: relative;
-  padding-right: 30px;
+  padding-block: 16px;
 }
 .metric:hover {
   text-decoration: none;
   border-color: #6ab4ee;
+  box-shadow: 0 5px 16px #163a7512;
 }
 .metric strong {
   display: block;
@@ -287,16 +383,35 @@ main {
   overflow-wrap: anywhere;
 }
 .metric span {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 4px;
   color: var(--muted);
-  font-weight: 500;
+  font-weight: 550;
 }
-.metric i {
+.metric .lucide {
+  box-sizing: content-box;
+  padding: 6px;
+  border-radius: 8px;
   color: var(--blue);
-  position: absolute;
-  right: 16px;
-  top: 16px;
-  font-size: 18px;
-  font-style: normal;
+  background: #eaf2ff;
+}
+.metric .lucide-trending-up {
+  color: #087861;
+  background: #e2f8f2;
+}
+.metric .lucide-arrow-down-left {
+  color: #7148ba;
+  background: #f3edff;
+}
+.metric .lucide-arrow-up-right {
+  color: #a45404;
+  background: #fff2df;
+}
+.dashboard h2 .lucide {
+  color: var(--blue);
+  margin-right: 3px;
 }
 .dashboard {
   grid-template-columns: 1.7fr 1fr;
@@ -312,17 +427,15 @@ main {
 .alerts a:last-child {
   border: 0;
 }
-.alerts i {
-  background: #dc8e00;
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
+.alerts a .lucide:first-child {
+  color: #ad6100;
 }
-.alerts a:nth-child(4) i {
-  background: #c53436;
+.alerts a .lucide-calendar-x:first-child {
+  color: #c53436;
 }
-.alerts a:last-child i {
-  background: #5587af;
+.alerts a .lucide-archive:first-child,
+.alerts .lucide-chevron-right {
+  color: var(--muted);
 }
 .alerts b,
 .pair b {
@@ -347,7 +460,7 @@ main {
   min-width: 0;
 }
 .chart i {
-  background: linear-gradient(#238be4, #0c62bd);
+  background: linear-gradient(#478bff, #1759ce);
   border-radius: 4px 4px 0 0;
   width: 56%;
   min-height: 3px;
@@ -380,6 +493,9 @@ th {
 th a {
   color: #39536d;
 }
+th .lucide-arrow-up-down {
+  color: #72869e;
+}
 tr:hover {
   background: #f3f9ff;
 }
@@ -387,6 +503,8 @@ tr:hover {
   text-align: center;
   padding: 32px;
   color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  overflow-wrap: anywhere;
 }
 .grid {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
@@ -429,8 +547,11 @@ tr:hover {
 .line .remove {
   width: 38px;
   color: #a62021;
-  font-size: 18px;
   padding: 4px;
+}
+.line .remove:hover {
+  background: #fff1f1;
+  border-color: #eaa8a8;
 }
 hr {
   border: none;
@@ -492,14 +613,6 @@ header :focus-visible {
   background: #ffffff24;
   text-decoration: none;
 }
-.header-help {
-  border: 1px solid #ffffff90;
-  color: white;
-  font-size: 16px;
-  border-radius: 50%;
-  padding: 3px 9px;
-  font-weight: 600;
-}
 .company,
 header span#branch {
   white-space: nowrap;
@@ -524,6 +637,9 @@ summary::-webkit-details-marker {
   border-bottom: 1px solid var(--line);
 }
 .profile .panel a {
+  display: flex;
+  gap: 10px;
+  align-items: center;
   color: var(--ink);
 }
 .profile .panel a:hover,
@@ -573,10 +689,6 @@ button[aria-busy] {
 }
 [aria-sort] a {
   color: var(--blue);
-}
-.empty {
-  white-space: normal;
-  overflow-wrap: anywhere;
 }
 .scroll {
   border-radius: 8px;
@@ -653,25 +765,50 @@ h1,
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+@media (min-width: 851px) {
+  .toggle aside {
+    visibility: hidden;
+    transform: translateX(-100%);
+  }
+  .toggle main {
+    margin-left: 0;
+  }
+}
 @media (max-width: 850px) {
-  aside,
   .company {
     display: none;
   }
   .toggle {
     overflow: hidden;
   }
-  .toggle .backdrop {
+  .toggle #menu .lucide-menu {
+    display: none;
+  }
+  .toggle #menu .lucide-x {
+    display: block;
+  }
+  .backdrop {
     display: block;
     position: fixed;
     inset: var(--header) 0 0;
     background: #102d4b55;
     z-index: 3;
+    opacity: 0;
+    visibility: hidden;
   }
-  .toggle aside {
-    display: block;
+  .toggle .backdrop {
+    visibility: visible;
+    opacity: 1;
+  }
+  aside {
     overscroll-behavior: contain;
     width: min(82vw, 300px);
+  }
+  body:not(.toggle) aside {
+    visibility: hidden;
+    transform: translateX(-100%);
+  }
+  .toggle aside {
     box-shadow: 6px 0 12px #172b4220;
   }
   main {
@@ -700,15 +837,16 @@ h1,
   .toolbar h1 {
     width: 100%;
   }
-  .metric i {
-    display: none;
-  }
   .cards {
     gap: 8px;
   }
   .brand {
-    gap: 5px;
-    font-size: 16px;
+    gap: 7px;
+    font-size: 18px;
+  }
+  .brand img {
+    width: 31px;
+    height: 31px;
   }
   .filters label {
     width: 100%;
@@ -724,8 +862,14 @@ h1,
   .register .spacer {
     display: none;
   }
-  #menu {
-    padding: 6px;
+  .branch-picker {
+    max-width: 38vw;
+  }
+  .branch-picker select {
+    padding-left: 9px;
+  }
+  .branch-picker .lucide-store {
+    display: none;
   }
   .profile section {
     right: 3vw;
@@ -738,6 +882,7 @@ h1,
   }
   .heading .btn {
     flex: auto;
+    padding-inline: 10px;
   }
   .toolbar :is(button,.btn,input,select),
   .field > :is(input:not([type=checkbox]),select) {
@@ -763,14 +908,16 @@ h1,
   }
   .cards {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    margin-bottom: 16px;
   }
   .metric {
-    margin-bottom: 0;
     padding: 12px;
   }
   .metric span {
     font-size: 13px;
+  }
+  .metric .lucide {
+    padding: 3px;
+    border-radius: 6px;
   }
   .metric strong {
     font-size: clamp(16px, 4.5vw, 22px);
@@ -794,6 +941,86 @@ h1,
   }
   .line .field:has([name$="-price"]) {
     justify-content: end;
+  }
+}
+@media (max-width: 480px) {
+  #menu + .brand {
+    font-size: 16px;
+    gap: 5px;
+  }
+  .company + .spacer {
+    display: none;
+  }
+  .branch-picker {
+    margin-left: auto;
+  }
+  .branch-picker select {
+    width: 100%;
+    font-size: 13px;
+  }
+}
+@media (max-width: 359px) {
+  header:has(.branch-picker) .brand > span {
+    display: none;
+  }
+  .branch-picker {
+    max-width: 54vw;
+  }
+}
+
+@media screen and (prefers-reduced-motion: no-preference) {
+  html:has(.guide) {
+    scroll-behavior: smooth;
+  }
+  :is(button, .btn, input, select, textarea, a, summary, tr, .lucide) {
+    transition: background-color 160ms, border-color 160ms, color 160ms,
+      box-shadow 180ms, opacity 160ms, transform 180ms var(--ease);
+  }
+  button:enabled:active, .btn:active {
+    transform: scale(.97);
+  }
+  aside, .backdrop {
+    transition: transform 240ms var(--ease), opacity 200ms, visibility 240ms;
+  }
+  #content {
+    transition: margin-left 240ms var(--ease);
+  }
+  .profile[open] section, .notice, .editor, .account-content, #lines .line,
+  #unlock, #register {
+    animation: reveal 220ms var(--ease);
+  }
+  @keyframes reveal {
+    from { opacity: 0; transform: translateY(-5px); }
+  }
+  @supports not selector(details::details-content) {
+    aside details[open] > a {
+      animation: reveal 180ms var(--ease);
+    }
+  }
+  @supports selector(details::details-content) {
+    aside details::details-content {
+      interpolate-size: allow-keywords;
+      overflow: clip;
+      height: 0;
+      opacity: 0;
+      transition: height 220ms var(--ease), opacity 180ms, content-visibility 220ms allow-discrete;
+    }
+    aside details[open]::details-content {
+      height: auto;
+      opacity: 1;
+    }
+  }
+  @media (hover: hover) {
+    .metric:hover {
+      transform: translateY(-2px);
+    }
+    .metric:hover .lucide {
+      transform: scale(1.08);
+    }
+    .alerts a:hover .lucide-chevron-right,
+    :is(button, a):hover .lucide-arrow-right {
+      transform: translateX(3px);
+    }
   }
 }
 @media print {
@@ -829,11 +1056,22 @@ h1,
   }
 }
 
-.guide header {
+.guide header,
+.cash header {
   padding: 0 clamp(14px, 4vw, 64px);
 }
-.guide header a {
+.guide header a:not(.brand),
+.auth header a:not(.brand) {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
   color: white;
+  font-weight: 500;
+}
+.guide header a:not(.brand):hover,
+.auth header a:not(.brand):hover {
+  color: #77f7df;
+  text-decoration: none;
 }
 .guide main {
   max-width: 1080px;

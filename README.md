@@ -1,4 +1,4 @@
-# DotSales
+# TerekaOnline
 
 A multi-branch Django workspace for inventory, retail and wholesale sales, purchasing, and financial records. The application runs online by default. The separate offline cash register is opt-in.
 
@@ -46,7 +46,7 @@ The default development backend prints mail to the console. Keep that console pr
 EMAIL_BACKEND=dotsales.dakdot.DakDotEmailBackend
 DAKDOT_URL=https://mail.dakdot.com
 DAKDOT_API_KEY=replace-with-application-key
-DAKDOT_FROM_EMAIL=DotSales <receipts@example.org>
+DAKDOT_FROM_EMAIL=TerekaOnline <receipts@example.org>
 ```
 
 This routes account verification, password recovery, invoices, payment reminders and configured shift summaries through the same backend. Keep the key out of browser code, logs and Git. Other Django backends and the existing Resend switch remain available.

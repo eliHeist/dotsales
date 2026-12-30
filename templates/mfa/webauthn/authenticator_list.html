@@ -9,10 +9,10 @@
 <div class="setting">
   <h2>{{ key.wrap.name }}</h2>
   <p>{% if key.wrap.is_passwordless %}Passkey{% elif key.wrap.is_passwordless == False %}Security key{% else %}Key{% endif %} · Added {{ key.created_at|date:"j M Y" }} · {% if key.last_used_at %}Last used {{ key.last_used_at|naturaltime }}{% else %}Never used{% endif %}</p>
-  <div class="actions"><a href="{% url 'mfa_edit_webauthn' key.pk %}">Rename</a><a class="danger" href="{% url 'mfa_remove_webauthn' key.pk %}">Remove</a></div>
+  <div class="actions"><a href="{% url 'mfa_edit_webauthn' key.pk %}"><c-icon name="pencil" />Rename</a><a class="danger" href="{% url 'mfa_remove_webauthn' key.pk %}"><c-icon name="trash-2" />Remove</a></div>
 </div>
 {% empty %}
 <p class="setting">No keys registered yet. Keep your password and save the recovery codes shown after setup.</p>
 {% endfor %}
-{% if not user.needs_email_verification %}<a class="btn" href="{% url 'mfa_add_webauthn' %}">Add passkey</a>{% endif %}
+{% if not user.needs_email_verification %}<a class="btn" href="{% url 'mfa_add_webauthn' %}"><c-icon name="plus" />Add passkey</a>{% endif %}
 {% endblock %}

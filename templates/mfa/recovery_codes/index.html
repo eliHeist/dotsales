@@ -10,7 +10,7 @@
 {% endif %}{% endfor %}</textarea>
 {% endif %}
 <p class="actions">
-  {% if can_download_codes %}<a class="btn" href="{% url 'mfa_download_recovery_codes' %}">Download codes</a>{% endif %}
+  {% if can_download_codes %}<a class="btn" href="{% url 'mfa_download_recovery_codes' %}"><c-icon name="download" />Download codes</a>{% endif %}
   {% if can_generate_codes %}<a href="{% url 'mfa_generate_recovery_codes' %}">Generate new codes</a>{% endif %}
 </p>
 <p><a href="{% url 'mfa_index' %}">Back to account security</a></p>

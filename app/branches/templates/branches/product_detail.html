@@ -31,7 +31,7 @@
 		<div></div>
 		<div>
 			<button class="btn btn-neutral" title="Add Stock" onclick="qty_modal.showModal()">
-				<i class="bx bx-plus"></i>
+				<c-icon name="plus" />
 				<span>Re-stock</span>
 			</button>
 		</div>
@@ -111,7 +111,7 @@
                                 class="btn btn-sm text-lg btn-square btn-ghost"
                                 onclick="qty_modal_{{ batch.pk }}.showModal()"
                                 title="Edit Stock">
-                                <i class="bx bx-edit"></i>
+                                <c-icon name="pencil" />
                             </button>
                             <dialog id="qty_modal_{{ batch.pk }}" class="modal">
                                 <div class="modal-box max-h-10/12">

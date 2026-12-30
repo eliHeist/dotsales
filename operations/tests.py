@@ -1,4 +1,5 @@
 import json
+import re
 from datetime import timedelta
 from decimal import Decimal
 from importlib import import_module
@@ -248,6 +249,22 @@ class OnlineSalesTests(TestCase):
                 self.assertEqual(response.status_code, 200)
         self.assertEqual(self.client.get("/work/ledger/?export=1").content[:2], b"PK")
 
+    @override_settings(OFFLINE_CHECKOUT=True)
+    def test_brand_and_lucide_icons_across_layouts(self):
+        for route in ("home", "cash", "guide", "account_login"):
+            with self.subTest(route=route):
+                if route == "account_login":
+                    self.client.logout()
+                response = self.client.get(reverse(route))
+                self.assertContains(response, "TerekaOnline")
+                self.assertContains(response, 'rel="icon"')
+                self.assertContains(response, "src/terekaonline.svg")
+                html = response.content.decode()
+                icons = set(re.findall(r'<use href="#(lucide-[\w-]+)"', html))
+                self.assertTrue(icons)
+                symbols = set(re.findall(r'<symbol id="(lucide-[\w-]+)"', html))
+                self.assertFalse(icons - symbols, icons - symbols)
+
     def test_authentication(self):
         self.client.logout()
         self.assertRedirects(self.client.get("/"), "/accounts/login/?next=/")
@@ -463,7 +480,7 @@ class OnlineSalesTests(TestCase):
     @override_settings(
         EMAIL_BACKEND="dotsales.dakdot.DakDotEmailBackend",
         DAKDOT_API_KEY="test-key",
-        DAKDOT_FROM_EMAIL="DotSales <billing@example.test>",
+        DAKDOT_FROM_EMAIL="TerekaOnline <billing@example.test>",
     )
     @patch("dotsales.dakdot.requests.request")
     def test_dakdot_itemized_invoice_and_pdf_download(self, request):
@@ -483,7 +500,9 @@ class OnlineSalesTests(TestCase):
         self.assertIn("Outstanding UGX 1,000,000", data["text"])
         self.assertNotIn("attachments", data)
         self.assertTrue(self.a.event_set.filter(detail__contains=message_id).exists())
-        self.assertEqual(self.client.get(url, {"pdf": "1"}).content[:4], b"%PDF")
+        pdf = self.client.get(url, {"pdf": "1"})
+        self.assertEqual(pdf.content[:4], b"%PDF")
+        self.assertIn(f"terekaonline-{self.purchase.pk}.pdf", pdf["Content-Disposition"])
         request.return_value.status_code = 403
         with self.assertLogs("dotsales.dakdot"):
             response = self.client.post(url, {"send": "invoice"}, follow=True)
@@ -571,6 +590,8 @@ class AccountTests(TestCase):
             reverse("account_email"), {"email": address.email, "action_send": ""}
         )
         self.assertEqual(mail.outbox[0].to, [address.email])
+        self.assertTrue(mail.outbox[0].subject.startswith("[TerekaOnline] "))
+        self.assertIn("TerekaOnline", mail.outbox[0].body)
         link = next(
             line
             for line in mail.outbox[0].body.splitlines()
@@ -583,13 +604,13 @@ class AccountTests(TestCase):
         self.assertContains(page, 'id="mfa_webauthn_add"')
         self.assertTrue(page.context["form"]["passwordless"].value())
         options = page.context["js_data"]["creation_options"]["publicKey"]
-        self.assertEqual(options["rp"]["name"], "DotSales")
+        self.assertEqual(options["rp"]["name"], "TerekaOnline")
         self.assertEqual(options["user"]["name"], self.user.email)
 
     @override_settings(
         EMAIL_BACKEND="dotsales.dakdot.DakDotEmailBackend",
         DAKDOT_API_KEY="test-key",
-        DAKDOT_FROM_EMAIL="DotSales <account@example.test>",
+        DAKDOT_FROM_EMAIL="TerekaOnline <account@example.test>",
     )
     @patch("dotsales.dakdot.requests.request")
     def test_dakdot_password_reset_and_verification_errors(self, request):

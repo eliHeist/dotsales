@@ -1,0 +1,12 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block extrahead %}
+  {{ block.super }}
+  <c-favicon />
+{% endblock %}
+
+{% block branding %}
+  <img src="{% static 'src/terekaonline.svg' %}" width="32" height="32" alt="">
+  {{ block.super }}
+{% endblock %}

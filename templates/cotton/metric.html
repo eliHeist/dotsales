@@ -1,1 +1,11 @@
-{% load humanize %}<a class="metric panel" href="{{ href }}"><span>{{ label }}</span><strong>{{ value|intcomma }}</strong><small>UGX</small><i>↗</i></a>
+{% load humanize %}
+<a class="metric panel" href="{{ href }}">
+  <span>
+    {{ label }}
+    {% if kind == "sales" %}<c-icon name="banknote" />
+    {% elif kind == "income" %}<c-icon name="trending-up" />
+    {% elif kind == "receivables" %}<c-icon name="arrow-down-left" />
+    {% else %}<c-icon name="arrow-up-right" />{% endif %}
+  </span>
+  <strong>{{ value|intcomma }}</strong><small>UGX</small>
+</a>

@@ -2,7 +2,7 @@ from ninja_extra import NinjaExtraAPI
 
 from accounts.c_auth.api import AuthController
 
-global_api = NinjaExtraAPI(version='3.0.0')
+global_api = NinjaExtraAPI(title="TerekaOnline API", version="3.0.0")
 
 global_api.register_controllers(AuthController)
 

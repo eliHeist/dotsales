@@ -1,5 +1,7 @@
 {% for message in messages %}
 <div class="notice {{ message.tags }}" role="{% if 'error' in message.tags %}alert{% else %}status{% endif %}">
-  {{ message }}
+  {% if 'error' in message.tags %}<c-icon name="circle-alert" />
+  {% elif 'success' in message.tags %}<c-icon name="circle-check" />
+  {% else %}<c-icon name="info" />{% endif %} {{ message }}
 </div>
 {% endfor %}

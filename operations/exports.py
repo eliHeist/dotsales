@@ -56,6 +56,6 @@ def invoice(doc):
         bytes(pdf.output()),
         content_type="application/pdf",
         headers={
-            "Content-Disposition": f'attachment; filename="dotsales-{doc.pk}.pdf"'
+            "Content-Disposition": f'attachment; filename="terekaonline-{doc.pk}.pdf"'
         },
     )

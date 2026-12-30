@@ -60,7 +60,7 @@ class PasswordResetView(views.PasswordResetView):
         return form.save(
             request=self.request,
             from_email=settings.DEFAULT_FROM_EMAIL,
-            custom_message='Welcome to Tereka Online! Click below to reset your password.',
+            custom_message='Welcome to TerekaOnline! Click below to reset your password.',
         ) or super().form_valid(form)
 
 class PasswordResetDoneView(views.PasswordResetDoneView):

@@ -12,7 +12,7 @@ if (keyButton) {
   const passwordless = document.getElementById("id_passwordless");
   if (passwordless) {
     passwordless.addEventListener("change", () => {
-      keyButton.textContent = passwordless.checked ? "Create passkey" : "Add security key";
+      keyButton.querySelector("span").textContent = passwordless.checked ? "Create passkey" : "Add security key";
     });
     keyButton.form.addEventListener("submit", (event) => {
       event.preventDefault();
@@ -23,7 +23,7 @@ if (keyButton) {
     if (!window.isSecureContext || !window.PublicKeyCredential || !navigator.credentials ||
         !window.allauth?.webauthn || !window.webauthnJSON) {
       keyButton.disabled = true;
-      showError("Passkeys are unavailable here. Open DotSales in a supported browser over HTTPS or use another sign-in method.");
+      showError("Passkeys are unavailable here. Open TerekaOnline in a supported browser over HTTPS or use another sign-in method.");
       return;
     }
     keyButton.disabled = false;
@@ -39,7 +39,7 @@ if (keyButton) {
       keyButton.removeAttribute("aria-busy");
       const name = event.detail.exception?.name;
       if (name === "SecurityError" && location.hostname === "127.0.0.1") {
-        showError("For local passkeys, open DotSales at localhost instead of the IP address.");
+        showError("For local passkeys, open TerekaOnline at localhost instead of the IP address.");
       } else if (name === "InvalidStateError") {
         showError("This key is already registered. Try a different device or key.");
       } else if (name === "NotAllowedError" || name === "AbortError") {
@@ -60,18 +60,14 @@ if (keyButton) {
 for (const input of document.querySelectorAll('input[type="password"]')) {
   const wrapper = document.createElement("span");
   wrapper.className = "password-input";
-  const button = document.createElement("button");
-  button.type = "button";
-  button.textContent = "Show";
+  const button = document.querySelector("#password-toggle").content.firstElementChild.cloneNode(true);
   button.setAttribute("aria-controls", input.id);
-  button.setAttribute("aria-label", "Show password");
   input.before(wrapper);
   wrapper.append(input, button);
   button.addEventListener("click", () => {
     const show = input.type === "password";
     input.type = show ? "text" : "password";
-    button.textContent = show ? "Hide" : "Show";
-    button.setAttribute("aria-label", button.textContent + " password");
+    button.setAttribute("aria-label", show ? "Hide password" : "Show password");
   });
 }
 for (const button of document.querySelectorAll("[data-confirm]")) {

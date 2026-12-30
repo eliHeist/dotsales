@@ -35,21 +35,20 @@
 				x-cloak
 				x-show="pdf_loading"
 				class="fixed inset-0 grid place-content-center text-center gap-2 text-primary bg-base-100/70">
-				<span class="loading loading-infinity loading-xl"></span>
-				{% comment %} <span class="loading loading-bars loading-md"></span> {% endcomment %}
+				<c-icon name="loader-circle" size="36" />
 				<p class="text-sm font-medium">Generating your PDF...</p>
 			</div>
 			<div
 				x-cloak
 				x-show="global_loading"
 				class="fixed inset-0 grid place-content-center text-center gap-2 text-primary bg-base-100/70 z-50">
-				<span class="loading loading-infinity loading-xl"></span>
+				<c-icon name="loader-circle" size="36" />
 			</div>
 
 			<div
 				id="full-htmx-loader"
 				class="htmx-indicator fixed inset-0 grid place-content-center text-center gap-2 text-primary bg-base-100/70 z-full">
-				<span class="loading loading-infinity loading-xl scale-200"></span>
+				<c-icon name="loader-circle" size="36" />
 			</div>
 
 			<div
@@ -66,10 +65,7 @@
                     <!-- Header -->
                     <div class="p-4 w-full">
                         <div class="flex items-center gap-2">
-                            <div
-                                class="aspect-square w-8 rounded-sm bg-primary grid place-content-center font-semibold text-primary-content">
-                                C
-                            </div>
+                            <img src="{% static 'src/terekaonline.svg' %}" width="32" height="32" alt="TerekaOnline">
                             <div>
                                 <h2>{{ company.name }}</h2>
                             </div>
@@ -155,23 +151,14 @@
             </div>
             <button @click="sm_show = !sm_show;console.log(sm_show)" title="Menu button" class="hamburger-btn grid grid-flow-col cursor-pointer md:hidden z-20"
                 :aria-expanded="sm_show ? true : false">
-                <svg class="hamburger w-10" fill="none" viewbox="-10 -10 120 120">
-                    <path class="line" d="m 20 40 h 60 a 1 1 0 0 1 0 20 h -60 a 1 1 0 0 1 0 -40 h 30 v 70"></path>
-                </svg>
+                <span x-show="!sm_show"><c-icon name="menu" size="22" /></span>
+                <span x-show="sm_show" x-cloak><c-icon name="x" size="22" /></span>
                 <div class="text-primary-content h-full grid content-center pr-2 text-sm">
                     <span>Menu</span>
                 </div>
             </button>
     
             <div class="flex-1 flex flex-col p-1 relative grid" id="app-slot">
-                {% comment %} <button
-                    type="button"
-                    class="btn btn-square btn-sm text-lg btn-ghost absolute bottom-1 left-1 opacity-70"
-                    @click="show_sidebar = !show_sidebar"
-                    :title="show_sidebar ? 'Close sidebar' : 'Open sidebar'">
-                    <span class="icon-panel-left-close" x-show="show_sidebar" x-cloak></span>
-                    <span class="icon-panel-left-open" x-show="!show_sidebar" x-cloak></span>
-                </button> {% endcomment %}
                 <div
                     class="rounded-box bg-gradient-to-br from-[#F0F4F8] to-[#d6dadd] h-full w-full overflow-y-auto p-1 sm:p-2 md:p-4 pb-28 md:pb-4">
                     {{ slot }}

@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <title>TerekaOnline</title>
+  <defs>
+    <linearGradient id="blue" x2=".85" y2="1">
+      <stop stop-color="#3183ff"/>
+      <stop offset="1" stop-color="#1547ca"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#blue)"/>
+  <path fill="#fff" d="M10 18 30 9a5 5 0 0 1 4 0l20 9-16 8v25l-6 3-6-3V26z"/>
+  <path fill="#77f7df" d="M10 24l11 5.5v19L10 43zM54 24l-11 5.5v19L54 43z"/>
+</svg>

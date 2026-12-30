@@ -1,13 +1,12 @@
 .auth {
-  background: radial-gradient(ellipse at 50% 0, #deeeff, transparent 62%), #f5f8fc;
-  min-height: 100vh;
+  background: radial-gradient(ellipse at 25% 0, #e0edff, transparent 60%),
+    radial-gradient(ellipse at 100% 85%, #e0f7f4, transparent 54%), #f5f8fc;
+  min-height: 100dvh;
+  display: flow-root;
 }
 .auth header {
   padding: 0 clamp(14px, 4vw, 64px);
   gap: clamp(10px, 2vw, 28px);
-}
-.auth header a {
-  color: white;
 }
 .auth main {
   width: min(92vw, 458px);
@@ -35,6 +34,9 @@
   color: var(--muted);
 }
 .auth nav a {
+  display: flex;
+  align-items: center;
+  gap: 10px;
   font-weight: 600;
   color: var(--ink);
   padding: 11px 13px;
@@ -48,7 +50,7 @@
 }
 .auth .account-content {
   padding: clamp(20px, 4vw, 36px);
-  box-shadow: 0 10px 38px #133b6410;
+  box-shadow: 0 4px 8px #133b6405, 0 16px 48px #133b6410;
   border-radius: 16px;
 }
 .auth h1 {
@@ -118,27 +120,38 @@
 .auth .actions button {
   width: auto;
 }
+.auth .input-icon,
 .auth .password-input {
   display: block;
   position: relative;
+  margin-top: 6px;
+}
+.auth .input-icon input,
+.auth .password-input input,
+.auth .password-input button {
+  margin-top: 0;
 }
 .auth .password-input input {
-  padding-right: 68px;
+  padding-right: 48px;
 }
 .auth .password-input button {
   position: absolute;
   right: 3px;
   top: 3px;
-  width: 60px;
+  width: 38px;
   padding: 4px;
   white-space: nowrap;
   min-height: 38px;
   background: transparent;
-  color: var(--blue);
-  font-size: 13px;
+  color: var(--muted);
+}
+.auth input[type=password] + button .lucide-eye-off,
+.auth input[type=text] + button .lucide-eye {
+  display: none;
 }
 .auth .password-input button:hover {
   background: #edf6ff;
+  color: var(--blue);
 }
 .auth .separator {
   display: flex;
@@ -202,7 +215,8 @@
     font-size: clamp(12px, 3.5vw, 14px);
   }
   .auth nav a {
-    text-align: center;
+    flex-direction: column;
+    gap: 4px;
     padding: 10px 4px;
   }
   .auth nav button {
@@ -211,5 +225,25 @@
   }
   .auth header a:not(.brand) {
     font-size: 12px;
+  }
+  .auth header:has(+ .manage) .sign-in-help span {
+    display: none;
+  }
+}
+@media (max-width: 360px) {
+  .auth header {
+    gap: 6px;
+    padding-inline: 10px;
+  }
+  .auth .brand {
+    font-size: 16px;
+  }
+}
+@media (max-width: 480px) {
+  .auth h1 {
+    font-size: 22px;
+  }
+  .auth input:not([type=checkbox], [type=radio]) {
+    font-size: 16px;
   }
 }

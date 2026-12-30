@@ -66,6 +66,14 @@ SECTIONS = {
     },
 }
 TITLES = {k: v for group in SECTIONS.values() for k, v in group.items()}
+SECTION_ICONS = {
+    "Workspace": "layout-dashboard",
+    "Inventory": "package",
+    "Catalog": "tags",
+    "Trade parties": "users",
+    "Accounts": "wallet",
+    "Administration": "settings",
+}
 
 
 def access(user):
@@ -126,8 +134,8 @@ def assignable():
 
 
 def navigation(allowed):
-    return {
-        name: {k: v for k, v in pages.items() if k in allowed}
+    return [
+        (name, SECTION_ICONS[name], {k: v for k, v in pages.items() if k in allowed})
         for name, pages in SECTIONS.items()
         if allowed.intersection(pages)
-    }
+    ]

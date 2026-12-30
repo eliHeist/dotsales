@@ -389,13 +389,15 @@ async function start() {
     );
   await navigator.serviceWorker.register("/cash/sw.js");
   await navigator.serviceWorker.ready;
+  // Keep existing registers and pending receipts accessible across the rebrand.
+  const registerKey = "dotsales-register";
   await navigator.locks.request(
-    "dotsales-register",
+    registerKey,
     { ifAvailable: true },
     async (lock) => {
       if (!lock) return statusLine("Close the other cash register tab first.");
       db = await new Promise((resolve, reject) => {
-        const req = indexedDB.open("dotsales-register", 1);
+        const req = indexedDB.open(registerKey, 1);
         req.onupgradeneeded = () => req.result.createObjectStore("register");
         req.onerror = () => reject(req.error);
         req.onsuccess = () => resolve(req.result);

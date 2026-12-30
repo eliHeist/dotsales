@@ -6,7 +6,7 @@
 <p class="intro">Use a registered passkey or security key to finish signing in.</p>
 <form method="post">
   {% csrf_token %}{{ webauthn_form.as_p }}
-  <button type="button" id="mfa_webauthn_authenticate" disabled>Use a passkey or security key</button>
+  <button type="button" id="mfa_webauthn_authenticate" disabled><c-icon name="key-round" />Use a passkey or security key</button>
 </form>
 {{ js_data|json_script:"js_data" }}
 {% include "mfa/webauthn/snippets/scripts.html" %}
@@ -18,7 +18,7 @@
 <form method="post">
   {% csrf_token %}{{ form.non_field_errors }}
   <p><label for="{{ form.code.id_for_label }}">Authenticator or recovery code</label>{{ form.code }}{{ form.code.errors }}</p>
-  <button>Verify code</button>
+  <button><c-icon name="shield-check" />Verify code</button>
 </form>
 <form method="post" action="{% url 'account_logout' %}">
   {% csrf_token %}<input type="hidden" name="next" value="{% url 'account_login' %}">

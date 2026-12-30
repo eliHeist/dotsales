@@ -37,7 +37,7 @@ EMAIL_PORT = env.int("EMAIL_PORT", default=25)
 EMAIL_USE_TLS = env.bool("EMAIL_USE_TLS", default=False)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", default="")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", default="")
-DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="dotsales@localhost")
+DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", default="terekaonline@localhost")
 TO_EMAILS = env.list("TO_EMAILS", default=[])
 OFFLINE_CHECKOUT = env.bool("OFFLINE_CHECKOUT", default=False)
 

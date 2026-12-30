@@ -43,9 +43,9 @@ class StaffAdapter(DefaultAccountAdapter):
                 raise ImmediateHttpResponse(redirect("account_email")) from None
 
 
-class DotSalesMFAAdapter(DefaultMFAAdapter):
+class WorkspaceMFAAdapter(DefaultMFAAdapter):
     def get_public_key_credential_rp_entity(self):
-        return {**super().get_public_key_credential_rp_entity(), "name": "DotSales"}
+        return {**super().get_public_key_credential_rp_entity(), "name": "TerekaOnline"}
 
     def get_public_key_credential_user_entity(self, user):
         return {

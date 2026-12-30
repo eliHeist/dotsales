@@ -1,7 +1,7 @@
 [project]
-name = "dotsales"
+name = "terekaonline"
 version = "0.1.0"
-description = "Add your description here"
+description = "TerekaOnline inventory, sales and branch management workspace"
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [

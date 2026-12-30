@@ -23,7 +23,7 @@ class CustomPasswordResetForm(PasswordResetForm):
             context = {
                 'email': user.email,
                 'domain': domain,
-                'site_name': 'Tereka Online',
+                'site_name': 'TerekaOnline',
                 'uid': urlsafe_base64_encode(force_bytes(str(user.pk))),
                 'user': user,
                 'token': default_token_generator.make_token(user),

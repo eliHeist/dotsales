@@ -33,7 +33,7 @@
                     <div class="stat-title">Income</div>
                     <div class="stat-value">{{ total_income|add_commas }}</div>
                     <div class="stat-desc text-secondary items-center flex gap-2" title="Projected Income">
-                        <i class="bx bx-trending-up bx-sm"></i>
+                        <c-icon name="trending-up" />
                         {{ projected_income|add_commas }}</div>
                 </div>
                 {% comment %} profit {% endcomment %}
@@ -41,7 +41,7 @@
                     <div class="stat-title">Profit</div>
                     <div class="stat-value">{{ total_profit|add_commas }}</div>
                     <div class="stat-desc text-secondary items-center flex gap-2" title="Projected Income">
-                        <i class="bx bx-trending-up bx-sm"></i>
+                        <c-icon name="trending-up" />
                         {{ projected_profit|add_commas }}</div>
                 </div>
                 {% comment %} sales {% endcomment %}
@@ -49,7 +49,7 @@
                     <div class="stat-title">Sales</div>
                     <div class="stat-value">{{ total_sales|add_commas }}</div>
                     <div class="stat-desc text-secondary items-center flex gap-2" title="Items sold">
-                        <i class="bx bx-trending-up bx-sm"></i>
+                        <c-icon name="trending-up" />
                         {{ total_items|add_commas }} Items
                     </div>
                 </div>
@@ -58,7 +58,7 @@
                     <div class="stat-title">Debt</div>
                     <div class="stat-value">{{ total_debt|add_commas }}</div>
                     <div class="stat-desc text-secondary items-center flex gap-2" title="Items sold">
-                        {% comment %} <i class="bx bx-trending-up bx-sm"></i>
+                        {% comment %} <c-icon name="trending-up" />
                         {{ total_items|add_commas }} Items {% endcomment %}
                     </div>
                 </div>

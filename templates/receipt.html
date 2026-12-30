@@ -7,15 +7,15 @@
 {% if doc.sale or doc.kind == 'purchase' %}<p>Paid at issue {{ doc.paid|intcomma }} · Change {{ change|intcomma }}</p><p>Outstanding {{ doc.balance|intcomma }} {% if doc.due %}· Due {{ doc.due }}{% endif %}</p>{% endif %}
 {% for entry in doc.entries.all %}{% if entry.account in methods %}<p>{{ entry.account }} · {{ entry.amount|intcomma }}</p>{% endif %}{% endfor %}<p>{{ doc.payment_reference }}</p>
 {% for item in doc.related.all %}<p>{{ item }} · {{ item.total|intcomma }}</p>{% endfor %}
-<div class="toolbar"><button class="print">Print receipt</button><a href="?pdf=1">Download PDF</a><a href="/">Done</a></div>
+<div class="toolbar"><button class="print"><c-icon name="printer" />Print receipt</button><a href="?pdf=1"><c-icon name="download" />Download PDF</a><a href="/">Done</a></div>
 {% if doc.returned %}<p>Returned</p>{% elif doc.kind == 'return' %}<p>Refunded {{ doc.paid|intcomma }}</p>
 {% elif not active_branch %}
 <p class="notice info">This transaction belongs to {{ doc.branch }}. <a href="?branch={{ doc.branch_id }}">Switch to {{ doc.branch }}</a> to manage it.</p>
 {% elif doc.kind == 'sale' or doc.kind == 'purchase' %}
 {% if doc.party.email %}
-<form method="post" class="toolbar">{% csrf_token %}<small>{{ doc.party.email }}</small><button class="secondary" name="send" value="invoice">Email invoice</button>{% if doc.kind == "sale" and doc.balance > 0 %}<button name="send" value="reminder">Send reminder</button>{% endif %}</form>
+<form method="post" class="toolbar">{% csrf_token %}<small>{{ doc.party.email }}</small><button class="secondary" name="send" value="invoice"><c-icon name="mail" />Email invoice</button>{% if doc.kind == "sale" and doc.balance > 0 %}<button name="send" value="reminder"><c-icon name="send" />Send reminder</button>{% endif %}</form>
 {% elif doc.party %}
 <p class="notice info">To email this invoice, first add an email address to the {% if doc.kind == 'sale' %}customer{% else %}supplier{% endif %} record.</p>
 {% endif %}{% endif %}
-{% if refundable %}<form method="post" class="toolbar">{% csrf_token %}<select name="method" aria-label="Refund account">{% for m in methods %}<option>{{ m }}</option>{% endfor %}</select><button class="secondary">Return entire order</button></form>{% endif %}
+{% if refundable %}<form method="post" class="toolbar">{% csrf_token %}<select name="method" aria-label="Refund account">{% for m in methods %}<option>{{ m }}</option>{% endfor %}</select><button class="secondary"><c-icon name="undo-2" />Return entire order</button></form>{% endif %}
 </section>{% endblock %}

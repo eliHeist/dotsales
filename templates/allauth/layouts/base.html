@@ -4,18 +4,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>{% block head_title %}Account{% endblock %} · DotSales</title>
-  <link rel="icon" href="{% static 'src/mark.svg' %}">
+  <title>{% block head_title %}Account{% endblock %} · TerekaOnline</title>
+  <c-favicon />
   <link rel="stylesheet" href="{% static 'src/style.css' %}">
   <link rel="stylesheet" href="{% static 'src/account.css' %}">
   <script defer src="{% static 'src/account.js' %}"></script>
   {% block extra_head %}{% endblock %}
 </head>
 <body class="auth">
+{% include "lucide.html" %}
 <header>
   <c-brand /><div class="spacer"></div>
-  <a href="{% url 'guide' %}#sign-in">Sign-in help</a>
-  {% if user.is_authenticated %}<a href="{% url 'home' %}">Workspace →</a>{% endif %}
+  <a href="{% url 'guide' %}#sign-in" class="sign-in-help" aria-label="Sign-in help"><c-icon name="circle-help" /><span>Sign-in help</span></a>
+  {% if user.is_authenticated %}<a href="{% url 'home' %}">Workspace<c-icon name="arrow-right" /></a>{% endif %}
 </header>
 <main class="{% if user.is_authenticated %}manage{% endif %}">
   {% if user.is_authenticated %}
@@ -23,12 +24,12 @@
   <nav aria-label="Account settings">
     <h2>My account</h2><p>{{ user.email }}</p>
     <div class="account-links">
-    <a href="{% url 'mfa_index' %}" {% if current == 'mfa_index' %}aria-current="page"{% endif %}>Security</a>
-    <a href="{% url 'mfa_list_webauthn' %}" {% if 'webauthn' in current %}aria-current="page"{% endif %}>Passkeys</a>
-    <a href="{% url 'account_email' %}" {% if current == 'account_email' %}aria-current="page"{% endif %}>Email</a>
-    <a href="{% url 'account_change_password' %}" {% if 'password' in current %}aria-current="page"{% endif %}>Password</a>
+    <a href="{% url 'mfa_index' %}" {% if current == 'mfa_index' %}aria-current="page"{% endif %}><c-icon name="shield-check" />Security</a>
+    <a href="{% url 'mfa_list_webauthn' %}" {% if 'webauthn' in current %}aria-current="page"{% endif %}><c-icon name="key-round" />Passkeys</a>
+    <a href="{% url 'account_email' %}" {% if current == 'account_email' %}aria-current="page"{% endif %}><c-icon name="mail" />Email</a>
+    <a href="{% url 'account_change_password' %}" {% if 'password' in current %}aria-current="page"{% endif %}><c-icon name="lock" />Password</a>
     </div>
-    <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="secondary">Sign out</button></form>
+    <form method="post" action="{% url 'account_logout' %}">{% csrf_token %}<button class="secondary"><c-icon name="log-out" />Sign out</button></form>
   </nav>
   {% endwith %}
   {% endif %}
@@ -37,10 +38,15 @@
     {% block body %}{% block content %}{% endblock %}{% endblock %}
     <p id="key-status" role="alert" class="notice error" hidden></p>
     {% if not user.is_authenticated and request.resolver_match.url_name != "account_login" and request.resolver_match.url_name != "mfa_authenticate" %}
-      <p class="back"><a href="{% url 'account_login' %}">← Back to sign in</a></p>
+      <p class="back"><a href="{% url 'account_login' %}"><c-icon name="arrow-left" /> Back to sign in</a></p>
     {% endif %}
   </section>
 </main>
+<template id="password-toggle">
+  <button type="button" aria-label="Show password">
+    <c-icon name="eye" size="19" /><c-icon name="eye-off" size="19" />
+  </button>
+</template>
 {% block extra_body %}{% endblock %}
 </body>
 </html>

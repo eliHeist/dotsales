@@ -10,14 +10,7 @@
 		class="flex items-center justify-between p-4 lg:px-8 container mx-auto"
 		aria-label="Global">
 		<div class="flex lg:flex-1">
-			<a href="{% url 'staticpages:landing-page' %}" title="Home link" class="-m-1.5 p-1.5">
-				<span class="text-primary font-bold text-xl"> DotScholar </span>
-				<!-- <img
-                class="h-8 w-auto hidden"
-                src="https://tailwindui.com/img/logos/mark.svg?color=indigo&shade=600"
-                alt=""
-             /> -->
-			</a>
+			<div class="text-primary inline-flex font-bold text-xl"><c-brand /></div>
 		</div>
 		<div class="hidden lg:flex lg:gap-x-4">
 			<a href=""
@@ -41,12 +34,12 @@
 			{% if request.user.is_authenticated %}
 			<a href="{% url 'pages:landing' %}"
 				class="btn btn-neutral">
-				Dashboard <span class="icon-arrow-right"></span>
+				Dashboard <c-icon name="arrow-right" />
 			</a>
 			{% else %}
 			<a href="{% url 'accounts:login' %}"
 				class="btn btn-neutral">
-				Login <span class="icon-log-in"></span>
+				Login <c-icon name="log-in" />
 			</a>
 			{% endif %}
 		</div>
@@ -55,19 +48,8 @@
 				type="button"
 				class="-m-2.5 inline-flex items-center justify-center rounded-md p-2.5 text-gray-700"
 				@click="()=>{showMenu = !showMenu}">
-				<span class="hidden">Open main menu</span>
-				<svg
-					class="h-6 w-6"
-					fill="none"
-					viewBox="0 0 24 24"
-					stroke-width="1.5"
-					stroke="currentColor"
-					aria-hidden="true">
-					<path
-						stroke-linecap="round"
-						stroke-linejoin="round"
-						d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5"></path>
-				</svg>
+				<span class="sr-only">Open main menu</span>
+				<c-icon name="menu" size="24" />
 			</button>
 		</div>
 	</nav>
@@ -83,31 +65,13 @@
 		<div
 			class="fixed inset-y-0 right-0 z-50 w-full overflow-y-auto bg-white px-6 pt-6 pb-12 sm:max-w-sm sm:ring-1 sm:ring-gray-900/10 grid">
 			<div class="flex items-center justify-between">
-				<a href="/" class="-m-1.5 p-1.5">
-					<span class="text-primary font-bold text-3xl"> DotScholar </span>
-					<!-- <img
-                   class="h-8 w-auto"
-                   src="https://tailwindui.com/img/logos/mark.svg?color=indigo&shade=600"
-                   alt=""
-                /> -->
-				</a>
+				<div class="text-primary inline-flex font-bold text-xl"><c-brand /></div>
 				<button
 					type="button"
 					class="-m-2.5 rounded-md p-2.5 text-gray-700"
 					@click="()=>{showMenu = !showMenu}">
 					<span class="sr-only">Close menu</span>
-					<svg
-						class="h-6 w-6"
-						fill="none"
-						viewBox="0 0 24 24"
-						stroke-width="1.5"
-						stroke="currentColor"
-						aria-hidden="true">
-						<path
-							stroke-linecap="round"
-							stroke-linejoin="round"
-							d="M6 18L18 6M6 6l12 12"></path>
-					</svg>
+					<c-icon name="x" size="24" />
 				</button>
 			</div>
 			<div class="mt-auto flow-root">
